@@ -1,0 +1,25 @@
+<header class="topbar">
+  <span class="brand">Bakery</span>
+  <div class="account">
+    <span class="name">{{ user()?.full_name }}</span>
+    <button type="button" (click)="logout()" [disabled]="loggingOut()">
+      {{ loggingOut() ? 'Logging out…' : 'Log out' }}
+    </button>
+  </div>
+</header>
+
+<main class="content">
+  @if (user(); as u) {
+    <section class="card">
+      <h1>Welcome, {{ u.full_name }}</h1>
+      <p class="muted">Signed in as <strong>{{ u.username }}</strong></p>
+      <div class="roles">
+        @for (role of u.roles; track role) {
+          <span class="role">{{ role }}</span>
+        } @empty {
+          <span class="muted">No roles assigned</span>
+        }
+      </div>
+    </section>
+  }
+</main>

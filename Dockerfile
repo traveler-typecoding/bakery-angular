@@ -1,16 +1,19 @@
 # =============================================================================
 # base: Node toolchain with deps installed
 # =============================================================================
-FROM node:20-alpine AS base
+# Keep in sync with .nvmrc and package.json "engines".
+FROM node:24.22.2-alpine AS base
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci || npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 # =============================================================================
 # dev: ng serve with live reload (source bind-mounted via compose if desired)
 # =============================================================================
 FROM base AS dev
 COPY . .
+# ng serve proxies /api to the backend container (see proxy.conf.mjs).
+ENV API_PROXY_TARGET=http://backend:8080
 EXPOSE 4200
 # --host 0.0.0.0 so the dev server is reachable from outside the container.
 CMD ["npm", "run", "start", "--", "--host", "0.0.0.0", "--poll", "500"]
@@ -27,7 +30,7 @@ RUN npm run build
 # =============================================================================
 FROM nginx:1.27-alpine AS prod
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-# Angular outputs to dist/<project>/browser in v17+. Adjust path to match yours.
-COPY --from=build /app/dist/ /usr/share/nginx/html/
+# Angular writes the browser bundle to dist/<project>/browser.
+COPY --from=build /app/dist/bakery-angular/browser/ /usr/share/nginx/html/
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
