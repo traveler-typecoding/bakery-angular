@@ -1,0 +1,41 @@
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+.rename {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  label {
+    font-weight: 600;
+  }
+
+  input {
+    flex: 1;
+    max-width: 24rem;
+  }
+}
+
+.alert {
+  margin: 1rem 0 0;
+}
+
+.matrix td:first-child {
+  font-weight: 600;
+}
+
+.footer {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.card-header {
+  margin-bottom: 0;
+}
+
+.card-header + .table {
+  margin-top: 1rem;
+}

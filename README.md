@@ -20,18 +20,50 @@ Angular 22 (standalone components, signals, zoneless), Node 24.22.x (`.nvmrc`).
         ├── app.ts, app.config.ts, app.routes.ts
         ├── core/                          # app-wide services, not pages
         │   ├── api.ts                     # API_BASE = '/api/v1'
+        │   ├── api-error.ts               # apiErrorMessage(): backend error -> text for the user
+        │   ├── layout/shell.*             # top bar + navigation around logged-in pages
         │   └── auth/
-        │       ├── auth.service.ts        # login, refresh, logout, current user (signals)
+        │       ├── auth.service.ts        # login, refresh, logout, current user, can() (signals)
         │       ├── auth.interceptor.ts    # adds Bearer token, refreshes once on 401
-        │       ├── auth.guards.ts         # authGuard, guestGuard
+        │       ├── auth.guards.ts         # authGuard, guestGuard, superAdminGuard
         │       └── auth.models.ts         # User, TokenResponse
         └── features/                      # one folder per page / business area
             ├── login/                     # /login
-            └── home/                      # /  (user name + log out)
+            ├── home/                      # /
+            └── admin/                     # /admin/... groups, permissions, user access
 ```
 
-New pages go under `features/` and are lazy-loaded in `app.routes.ts`. Pages
-that need login get `canActivate: [authGuard]`.
+New pages go under `features/` and are lazy-loaded. Pages for logged-in users
+are children of the shell route in `app.routes.ts`, which already applies
+`authGuard`. Route parameters arrive as component inputs
+(`withComponentInputBinding`), e.g. `id = input.required<string>()` for `:id`.
+Shared classes (`.card`, `.table`, `.badge`, `.alert`, `.page-header`,
+`button.primary` / `.danger`) live in `src/styles.scss`, so component styles
+stay under the 4 kB budget.
+
+## Permissions in the UI
+
+`AuthService.can('outlets', 'create')` tells whether the logged-in user may do
+something; a `super_admin` may do everything (`isSuperAdmin()`). Use it only
+to show or hide buttons and links: the backend checks every request itself.
+Permission changes reach the user when their access token is refreshed (at
+most 15 minutes).
+
+## Access management (super admins only)
+
+The **Groups** and **Users** links in the top bar appear for `super_admin`
+users; `superAdminGuard` sends everyone else from `/admin` to the home page.
+
+| Page | What it does |
+|---|---|
+| `/admin/roles` | All groups (user and permission counts) and a form to create one. The code is suggested from the name and can't change later. |
+| `/admin/roles/:id` | Rename the group, tick its permissions (create/read/update/delete per data type, "All" per row), delete it once no user holds it. The built-in Super Admin group is read-only. |
+| `/admin/users` | All users with their groups and status, with a search box and **New user**. |
+| `/admin/users/new` | Create a user: full name, employee number, hire date, username (suggested from the name), password, and optional groups. Creates the employee record and the login together. |
+| `/admin/users/:id` | **Account**: full name, username, "Can log in" (you can't turn off your own). **Password**: set a new one; the user is logged out everywhere. **Groups**: tick the user's groups. **Permissions**: per permission choose **From groups**, **Allow** or **Deny**; ✓/✕ shows the result, including unsaved changes. Each section saves on its own. |
+
+The API is in bakery-golang (`/api/v1/admin/...`); the backend calls groups
+`roles`. Groups and their permissions are the same everywhere, for all outlets.
 
 ## How login works
 

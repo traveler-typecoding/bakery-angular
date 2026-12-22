@@ -1,4 +1,5 @@
-// Global styles: colors, base elements, and shared .card / button styles.
+// Global styles: colors, base elements, and shared classes (.card, .table,
+// .badge, .alert, .page-header, button.primary/.danger) used by every page.
 
 :root {
   --brand: #9a5b1f;
@@ -10,6 +11,9 @@
   --text: #2b2118;
   --muted: #7a6d60;
   --danger: #b3261e;
+  --danger-soft: #fdecea;
+  --success: #1e6b34;
+  --success-soft: #e6f4ea;
 }
 
 *,
@@ -71,4 +75,202 @@ button {
     opacity: 0.6;
     cursor: default;
   }
+
+  &.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+
+    &:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+  }
+}
+
+// A link that looks like a button, e.g. <a class="button primary" routerLink="...">.
+a.button {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--bg);
+  }
+
+  &.primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    font-weight: 600;
+
+    &:hover {
+      background: var(--brand-dark);
+    }
+  }
+}
+
+select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font: inherit;
+}
+
+input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--brand);
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+a {
+  color: var(--brand);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.field-error {
+  color: var(--danger);
+}
+
+// Title row of a page, with actions on the right.
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.card + .card {
+  margin-top: 1.25rem;
+}
+
+// Heading row inside a card, with actions on the right.
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.alert {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: var(--danger-soft);
+  color: var(--danger);
+
+  &.success {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  &.info {
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.8rem;
+  white-space: nowrap;
+
+  &.neutral {
+    background: var(--bg);
+    color: var(--muted);
+  }
+
+  &.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .right {
+    text-align: right;
+  }
+
+  // Buttons inside table rows are smaller.
+  td a.button,
+  td button {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  tbody tr:hover td {
+    background: var(--bg);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

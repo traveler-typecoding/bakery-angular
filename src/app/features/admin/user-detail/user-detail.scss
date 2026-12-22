@@ -1,0 +1,96 @@
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+.page-header .badge {
+  margin-left: 0.25rem;
+}
+
+.card-header {
+  margin-bottom: 1rem;
+}
+
+.group-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.group {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+
+  span {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.matrix td:first-child {
+  font-weight: 600;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  &.overridden select {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+}
+
+.result {
+  width: 1.2rem;
+  color: var(--danger);
+  font-weight: 700;
+  text-align: center;
+
+  &.yes {
+    color: var(--success);
+  }
+}
+
+.alert {
+  margin: 1rem 0 0;
+}
+
+h2 + .muted {
+  margin: 0.25rem 0 1rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-weight: 600;
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.footer {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, finalize, firstValueFrom, map, Observable, of, shareReplay, tap } from 'rxjs';
 
 import { API_BASE } from '../api';
-import { TokenResponse, User } from './auth.models';
+import { SUPER_ADMIN_ROLE, TokenResponse, User } from './auth.models';
 
 interface Session {
   accessToken: string;
@@ -29,9 +29,20 @@ export class AuthService {
 
   readonly user = computed(() => this.session()?.user ?? null);
   readonly isLoggedIn = computed(() => this.session() !== null);
+  readonly isSuperAdmin = computed(() => this.user()?.roles.includes(SUPER_ADMIN_ROLE) ?? false);
 
   accessToken(): string | null {
     return this.session()?.accessToken ?? null;
+  }
+
+  /**
+   * Whether the user may do action on resource, e.g. can('outlets', 'create').
+   * Only for showing or hiding things: the backend checks every request itself.
+   */
+  can(resource: string, action: string): boolean {
+    return (
+      this.isSuperAdmin() || (this.user()?.permissions.includes(`${resource}.${action}`) ?? false)
+    );
   }
 
   login(username: string, password: string): Observable<User> {

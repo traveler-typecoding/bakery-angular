@@ -1,0 +1,140 @@
+<a class="back" routerLink="/admin/roles">← Groups</a>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (role(); as r) {
+  <header class="page-header">
+    <div>
+      <h1>{{ r.name }}</h1>
+      <p class="muted">
+        <code>{{ r.code }}</code> · {{ r.user_count }} {{ r.user_count === 1 ? 'user' : 'users' }}
+      </p>
+    </div>
+  </header>
+
+  @if (r.built_in) {
+    <p class="alert info">
+      This is the built-in Super Admin group. Its users may do everything, and only they can manage
+      groups and permissions. It can't be changed or deleted, and it is given with the seed command,
+      not on this page.
+    </p>
+  } @else {
+    <section class="card">
+      <form class="rename" [formGroup]="renameForm" (ngSubmit)="rename()" novalidate>
+        <label for="role-name">Name</label>
+        <input id="role-name" formControlName="name" />
+        <button type="submit" [disabled]="renaming() || name.value.trim() === r.name">
+          {{ renaming() ? 'Saving…' : 'Save name' }}
+        </button>
+      </form>
+      @if (name.touched && name.invalid) {
+        <small class="field-error">Name is required (at most 100 characters).</small>
+      }
+      @if (nameStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Permissions</h2>
+          <p class="muted">What every user in this group may do, at all outlets.</p>
+        </div>
+      </div>
+
+      <table class="table matrix">
+        <thead>
+          <tr>
+            <th>Data</th>
+            @for (action of actions; track action) {
+              <th class="center">{{ label(action) }}</th>
+            }
+            <th class="center">All</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.resource) {
+            <tr>
+              <td>{{ row.label }}</td>
+              @for (action of actions; track action) {
+                <td class="center">
+                  @if (row.codes[action]; as code) {
+                    <input
+                      type="checkbox"
+                      [checked]="isChecked(code)"
+                      (change)="toggle(code)"
+                      [attr.aria-label]="label(action) + ' ' + row.label"
+                    />
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+              }
+              <td class="center">
+                <input
+                  type="checkbox"
+                  [checked]="rowChecked(row)"
+                  (change)="toggleRow(row)"
+                  [attr.aria-label]="'All ' + row.label"
+                />
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="muted">
+                No permissions yet. Run the seed command on the backend.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (permStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+      <div class="actions footer">
+        <button type="button" (click)="discard()" [disabled]="!dirty() || saving()">Discard</button>
+        <button
+          type="button"
+          class="primary"
+          (click)="savePermissions()"
+          [disabled]="!dirty() || saving()"
+        >
+          {{ saving() ? 'Saving…' : 'Save permissions' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Delete group</h2>
+          @if (r.user_count > 0) {
+            <p class="muted">
+              Still given to {{ r.user_count }} {{ r.user_count === 1 ? 'user' : 'users' }}. Remove
+              it from them on the Users page first.
+            </p>
+          } @else {
+            <p class="muted">Removes the group and its permissions.</p>
+          }
+        </div>
+        <button
+          type="button"
+          class="danger"
+          (click)="remove()"
+          [disabled]="deleting() || r.user_count > 0"
+        >
+          {{ deleting() ? 'Deleting…' : 'Delete group' }}
+        </button>
+      </div>
+      @if (deleteError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+    </section>
+  }
+} @else if (!loadError()) {
+  <p class="muted">Loading…</p>
+}

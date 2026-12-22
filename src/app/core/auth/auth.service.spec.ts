@@ -12,7 +12,13 @@ function tokenResponse(token: string): TokenResponse {
     access_token: token,
     token_type: 'Bearer',
     expires_in: 900,
-    user: { id: 1, username: 'owner', full_name: 'Hans Kristian', roles: ['owner'] },
+    user: {
+      id: 1,
+      username: 'owner',
+      full_name: 'Hans Kristian',
+      roles: ['staff'],
+      permissions: ['outlets.read'],
+    },
   };
 }
 
@@ -104,6 +110,21 @@ describe('AuthService + authInterceptor', () => {
     await restored;
 
     expect(auth.isLoggedIn()).toBe(false);
+  });
+
+  it('can() follows the permissions, and a super admin may do everything', () => {
+    expect(auth.can('outlets', 'read')).toBe(false); // not logged in
+    logIn();
+    expect(auth.isSuperAdmin()).toBe(false);
+    expect(auth.can('outlets', 'read')).toBe(true);
+    expect(auth.can('outlets', 'create')).toBe(false);
+
+    auth.login('root', 'secret123').subscribe();
+    const root = tokenResponse('t9');
+    root.user = { ...root.user, roles: ['super_admin'], permissions: [] };
+    http.expectOne('/api/v1/auth/login').flush(root);
+    expect(auth.isSuperAdmin()).toBe(true);
+    expect(auth.can('outlets', 'delete')).toBe(true);
   });
 
   it('logout forgets the user even if the server call fails', () => {

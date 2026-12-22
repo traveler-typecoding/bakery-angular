@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, superAdminGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -10,11 +10,23 @@ export const routes: Routes = [
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
   {
+    // Every page for logged-in users sits inside the shell (top bar + navigation).
     path: '',
-    pathMatch: 'full',
-    title: 'Home · Bakery',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/home/home').then((m) => m.Home),
+    loadComponent: () => import('./core/layout/shell').then((m) => m.Shell),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Home · Bakery',
+        loadComponent: () => import('./features/home/home').then((m) => m.Home),
+      },
+      {
+        path: 'admin',
+        canActivate: [superAdminGuard],
+        loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

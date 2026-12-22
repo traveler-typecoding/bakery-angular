@@ -1,0 +1,54 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: 0.25rem;
+  flex: 1;
+
+  a {
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    color: var(--text);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--bg);
+    }
+
+    &.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+  }
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.content {
+  max-width: 1040px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}

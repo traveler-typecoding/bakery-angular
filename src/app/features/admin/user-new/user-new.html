@@ -1,0 +1,105 @@
+<a class="back" routerLink="/admin/users">← Users</a>
+
+<header class="page-header">
+  <div>
+    <h1>New user</h1>
+    <p class="muted">Creates the employee record and their login.</p>
+  </div>
+</header>
+
+<form [formGroup]="form" (ngSubmit)="create()" novalidate>
+  <section class="card">
+    <h2>Employee</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="full-name">Full name</label>
+        <input id="full-name" formControlName="full_name" (input)="nameChanged()" />
+        @if (form.controls.full_name.touched && form.controls.full_name.invalid) {
+          <small class="field-error">Full name is required (at most 100 characters).</small>
+        }
+      </div>
+      <div class="field">
+        <label for="employee-no">Employee number</label>
+        <input id="employee-no" formControlName="employee_no" placeholder="e.g. EMP-0002" />
+        @if (form.controls.employee_no.touched && form.controls.employee_no.invalid) {
+          <small class="field-error">Employee number is required (at most 50 characters).</small>
+        }
+      </div>
+      <div class="field">
+        <label for="hire-date">Hire date</label>
+        <input id="hire-date" type="date" formControlName="hire_date" />
+        @if (form.controls.hire_date.touched && form.controls.hire_date.invalid) {
+          <small class="field-error">Hire date is required.</small>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Login</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          formControlName="username"
+          autocomplete="off"
+          (input)="usernameChanged()"
+        />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <small class="field-error">
+            3 to 50 lowercase letters, digits, dots, dashes or underscores.
+          </small>
+        }
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="field-error">At least {{ minPassword }} characters.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="confirm">Repeat password</label>
+        <input id="confirm" type="password" formControlName="confirm" autocomplete="new-password" />
+        @if (mismatch()) {
+          <small class="field-error">The passwords don't match.</small>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Groups</h2>
+    <p class="muted">Optional. You can change groups and personal permissions afterwards.</p>
+    <div class="group-list">
+      @for (role of editableRoles(); track role.id) {
+        <label class="group">
+          <input
+            type="checkbox"
+            [checked]="groups().has(role.code)"
+            (change)="toggleGroup(role.code)"
+          />
+          <span>{{ role.name }}</span>
+        </label>
+      } @empty {
+        <p class="muted">No groups yet.</p>
+      }
+    </div>
+  </section>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+  <div class="actions footer">
+    <a routerLink="/admin/users">Cancel</a>
+    <button type="submit" class="primary" [disabled]="saving()">
+      {{ saving() ? 'Creating…' : 'Create user' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,249 @@
+<a class="back" routerLink="/admin/users">← Users</a>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (user(); as u) {
+  <header class="page-header">
+    <div>
+      <h1>{{ u.full_name }}</h1>
+      <p class="muted">
+        {{ u.username }} ·
+        @if (u.is_active) {
+          <span class="badge neutral">Active</span>
+        } @else {
+          <span class="badge danger">Inactive</span>
+        }
+        @if (u.is_super_admin) {
+          <span class="badge">Super Admin</span>
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (u.is_super_admin) {
+    <p class="alert info">
+      This user is a Super Admin and may do everything, whatever is set below. The Super Admin group
+      is given and removed with the seed command, not on this page.
+    </p>
+  }
+
+  <section class="card">
+    <h2>Account</h2>
+    <p class="muted">Employee number {{ u.employee_no }} · hired {{ u.hire_date }}</p>
+    <form [formGroup]="accountForm" (ngSubmit)="saveAccount()" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="full-name">Full name</label>
+          <input id="full-name" formControlName="full_name" />
+          @if (accountForm.controls.full_name.touched && accountForm.controls.full_name.invalid) {
+            <small class="field-error">Full name is required (at most 100 characters).</small>
+          }
+        </div>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" formControlName="username" autocomplete="off" />
+          @if (accountForm.controls.username.touched && accountForm.controls.username.invalid) {
+            <small class="field-error">
+              3 to 50 lowercase letters, digits, dots, dashes or underscores.
+            </small>
+          }
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" formControlName="login_active" />
+        <span>
+          Can log in
+          @if (isSelf()) {
+            <small class="muted">(you can't turn off your own login)</small>
+          } @else if (!u.employee_active) {
+            <small class="muted">(the employee record is inactive, so login stays blocked)</small>
+          }
+        </span>
+      </label>
+      @if (accountStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+      <div class="actions footer">
+        <button type="submit" class="primary" [disabled]="savingAccount() || accountForm.pristine">
+          {{ savingAccount() ? 'Saving…' : 'Save account' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Password</h2>
+    <p class="muted">Sets a new password and logs the user out on every device.</p>
+    <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="new-password">New password</label>
+          <input
+            id="new-password"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+          />
+          @if (passwordForm.controls.password.touched && passwordForm.controls.password.invalid) {
+            <small class="field-error">At least {{ minPassword }} characters.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="confirm-password">Repeat password</label>
+          <input
+            id="confirm-password"
+            type="password"
+            formControlName="confirm"
+            autocomplete="new-password"
+          />
+          @if (passwordMismatch()) {
+            <small class="field-error">The passwords don't match.</small>
+          }
+        </div>
+      </div>
+      @if (passwordStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+      <div class="actions footer">
+        <button type="submit" class="primary" [disabled]="savingPassword()">
+          {{ savingPassword() ? 'Saving…' : 'Set password' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Groups</h2>
+        <p class="muted">The user gets every permission of every group ticked here.</p>
+      </div>
+    </div>
+
+    <div class="group-list">
+      @for (role of editableRoles(); track role.id) {
+        <label class="group">
+          <input
+            type="checkbox"
+            [checked]="groups().has(role.code)"
+            (change)="toggleGroup(role.code)"
+          />
+          <span>
+            <strong>{{ role.name }}</strong>
+            <small class="muted">{{ role.permissions.length }} permissions</small>
+          </span>
+        </label>
+      } @empty {
+        <p class="muted">
+          No groups yet. <a routerLink="/admin/roles">Create one on the Groups page.</a>
+        </p>
+      }
+    </div>
+
+    @if (groupsStatus(); as s) {
+      <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+    }
+    <div class="actions footer">
+      <button type="button" (click)="discardGroups()" [disabled]="!groupsDirty() || savingGroups()">
+        Discard
+      </button>
+      <button
+        type="button"
+        class="primary"
+        (click)="saveGroups()"
+        [disabled]="!groupsDirty() || savingGroups()"
+      >
+        {{ savingGroups() ? 'Saving…' : 'Save groups' }}
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Permissions</h2>
+        <p class="muted">
+          <strong>From groups</strong> follows the groups above. <strong>Allow</strong> or
+          <strong>Deny</strong> overrides them for this user only. ✓ is the result, including
+          unsaved changes.
+        </p>
+      </div>
+    </div>
+
+    <table class="table matrix">
+      <thead>
+        <tr>
+          <th>Data</th>
+          @for (action of actions; track action) {
+            <th>{{ label(action) }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.resource) {
+          <tr>
+            <td>{{ row.label }}</td>
+            @for (action of actions; track action) {
+              <td>
+                @if (row.codes[action]; as code) {
+                  <div class="cell" [class.overridden]="choice(code) !== ''">
+                    <select
+                      #sel
+                      (change)="setChoice(code, sel.value)"
+                      [attr.aria-label]="label(action) + ' ' + row.label"
+                    >
+                      <option value="" [selected]="choice(code) === ''">
+                        From groups ({{ fromGroups().has(code) ? 'yes' : 'no' }})
+                      </option>
+                      <option value="allow" [selected]="choice(code) === 'allow'">Allow</option>
+                      <option value="deny" [selected]="choice(code) === 'deny'">Deny</option>
+                    </select>
+                    <span
+                      class="result"
+                      [class.yes]="effective().has(code)"
+                      [attr.title]="effective().has(code) ? 'Allowed' : 'Not allowed'"
+                      >{{ effective().has(code) ? '✓' : '✕' }}</span
+                    >
+                  </div>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="muted">
+              No permissions yet. Run the seed command on the backend.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (overridesStatus(); as s) {
+      <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+    }
+    <div class="actions footer">
+      <button
+        type="button"
+        (click)="discardOverrides()"
+        [disabled]="!overridesDirty() || savingOverrides()"
+      >
+        Discard
+      </button>
+      <button
+        type="button"
+        class="primary"
+        (click)="saveOverrides()"
+        [disabled]="!overridesDirty() || savingOverrides()"
+      >
+        {{ savingOverrides() ? 'Saving…' : 'Save permissions' }}
+      </button>
+    </div>
+  </section>
+} @else if (!loadError()) {
+  <p class="muted">Loading…</p>
+}

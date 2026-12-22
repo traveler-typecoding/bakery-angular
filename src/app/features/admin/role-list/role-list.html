@@ -1,0 +1,103 @@
+<header class="page-header">
+  <div>
+    <h1>Groups</h1>
+    <p class="muted">A group gives its permissions to every user in it.</p>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+<section class="card">
+  @if (roles(); as list) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Code</th>
+          <th class="center">Users</th>
+          <th class="center">Permissions</th>
+          <th><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (role of list; track role.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/admin/roles', role.id]">{{ role.name }}</a>
+              @if (role.built_in) {
+                <span class="badge">all access</span>
+              }
+            </td>
+            <td>
+              <code>{{ role.code }}</code>
+            </td>
+            <td class="center">{{ role.user_count }}</td>
+            <td class="center">{{ role.built_in ? 'All' : role.permissions.length }}</td>
+            <td class="right">
+              <a class="button" [routerLink]="['/admin/roles', role.id]">
+                {{ role.built_in ? 'View' : 'Edit' }}
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="muted">No groups yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (!loadError()) {
+    <p class="muted">Loading…</p>
+  }
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>New group</h2>
+      <p class="muted">You choose its permissions on the next page.</p>
+    </div>
+  </div>
+
+  <form class="new-group" [formGroup]="form" (ngSubmit)="create()" novalidate>
+    <div class="field">
+      <label for="role-name">Name</label>
+      <input
+        id="role-name"
+        formControlName="name"
+        placeholder="e.g. Store Staff"
+        (input)="nameChanged()"
+      />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small class="field-error">Name is required (at most 100 characters).</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="role-code">Code</label>
+      <input
+        id="role-code"
+        formControlName="code"
+        placeholder="e.g. store_staff"
+        (input)="codeChanged()"
+      />
+      @if (form.controls.code.touched && form.controls.code.invalid) {
+        <small class="field-error"
+          >2 to 50 lowercase letters, digits or _, starting with a letter.</small
+        >
+      } @else {
+        <small class="muted">Can't be changed later.</small>
+      }
+    </div>
+
+    <button type="submit" class="primary" [disabled]="creating()">
+      {{ creating() ? 'Creating…' : 'Create group' }}
+    </button>
+  </form>
+
+  @if (createError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+</section>

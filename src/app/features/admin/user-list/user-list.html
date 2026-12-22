@@ -1,0 +1,74 @@
+<header class="page-header">
+  <div>
+    <h1>Users</h1>
+    <p class="muted">Edit a user's account, groups and personal permissions.</p>
+  </div>
+  <div class="actions">
+    <label class="search">
+      <span class="sr-only">Search users</span>
+      <input
+        type="search"
+        placeholder="Search name or username"
+        [value]="query()"
+        (input)="query.set(search.value)"
+        #search
+      />
+    </label>
+    <a class="button primary" routerLink="/admin/users/new">New user</a>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+<section class="card">
+  @if (users()) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Groups</th>
+          <th>Status</th>
+          <th><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of filtered(); track user.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/admin/users', user.id]">{{ user.full_name }}</a>
+            </td>
+            <td>{{ user.username }}</td>
+            <td>
+              <div class="groups">
+                @for (code of user.roles; track code) {
+                  <span class="badge">{{ roleName(code) }}</span>
+                } @empty {
+                  <span class="muted">None</span>
+                }
+              </div>
+            </td>
+            <td>
+              @if (user.is_active) {
+                <span class="badge neutral">Active</span>
+              } @else {
+                <span class="badge danger">Inactive</span>
+              }
+            </td>
+            <td class="right">
+              <a class="button" [routerLink]="['/admin/users', user.id]">Edit</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="muted">{{ query() ? 'No user matches.' : 'No users yet.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (!loadError()) {
+    <p class="muted">Loading…</p>
+  }
+</section>
