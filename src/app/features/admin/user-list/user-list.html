@@ -31,7 +31,6 @@
           <th>Username</th>
           <th>Roles</th>
           <th>Status</th>
-          <th><span class="sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -57,13 +56,10 @@
                 <span class="badge danger">Inactive</span>
               }
             </td>
-            <td class="right">
-              <a class="button" [routerLink]="['/admin/users', user.id]">Edit</a>
-            </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="5" class="muted">{{ query() ? 'No user matches.' : 'No users yet.' }}</td>
+            <td colspan="4" class="muted">{{ query() ? 'No user matches.' : 'No users yet.' }}</td>
           </tr>
         }
       </tbody>

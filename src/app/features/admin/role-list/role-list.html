@@ -18,7 +18,6 @@
           <th>Code</th>
           <th class="center">Users</th>
           <th class="center">Permissions</th>
-          <th><span class="sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -35,15 +34,10 @@
             </td>
             <td class="center">{{ role.user_count }}</td>
             <td class="center">{{ role.built_in ? 'All' : role.permissions.length }}</td>
-            <td class="right">
-              <a class="button" [routerLink]="['/admin/roles', role.id]">
-                {{ role.built_in ? 'View' : 'Edit' }}
-              </a>
-            </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="5" class="muted">No roles yet.</td>
+            <td colspan="4" class="muted">No roles yet.</td>
           </tr>
         }
       </tbody>
