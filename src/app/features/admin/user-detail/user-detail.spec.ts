@@ -89,10 +89,10 @@ describe('UserDetail', () => {
     ) as HTMLButtonElement;
   }
 
-  it('lists editable groups only, with the user’s ticked', () => {
-    const labels = [...el.querySelectorAll('.group strong')].map((s) => s.textContent);
+  it('lists editable roles only, with the user’s ticked', () => {
+    const labels = [...el.querySelectorAll('.role-option strong')].map((s) => s.textContent);
     expect(labels).toEqual(['Staff', 'Manager']);
-    const boxes = el.querySelectorAll<HTMLInputElement>('.group input');
+    const boxes = el.querySelectorAll<HTMLInputElement>('.role-option input');
     expect([...boxes].map((b) => b.checked)).toEqual([true, false]);
   });
 
@@ -187,14 +187,14 @@ describe('UserDetail', () => {
     expect(el.querySelector<HTMLInputElement>('#new-password')!.value).toBe('');
   });
 
-  it('previews group changes and saves the group codes', async () => {
-    const manager = el.querySelectorAll<HTMLInputElement>('.group input')[1];
+  it('previews role changes and saves the role codes', async () => {
+    const manager = el.querySelectorAll<HTMLInputElement>('.role-option input')[1];
     manager.click();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(result('Create Outlets')).toBe('✓');
 
-    button('Save groups').click();
+    button('Save roles').click();
     const req = http.expectOne('/api/v1/admin/users/7/roles');
     expect(req.request.body).toEqual({ roles: ['manager', 'staff'] });
     req.flush({ ...lucky, roles: ['manager', 'staff'] });

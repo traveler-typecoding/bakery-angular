@@ -4,7 +4,7 @@
   <nav aria-label="Main">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
     @if (isSuperAdmin()) {
-      <a routerLink="/admin/roles" routerLinkActive="active">Groups</a>
+      <a routerLink="/admin/roles" routerLinkActive="active">Roles</a>
       <a routerLink="/admin/users" routerLinkActive="active">Users</a>
     }
   </nav>

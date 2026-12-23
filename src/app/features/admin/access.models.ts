@@ -1,5 +1,5 @@
 // Shapes of bakery-golang's /api/v1/admin endpoints (super_admin only), and
-// small pure helpers the access pages share. Roles are shown as "Groups".
+// small pure helpers the access pages share.
 
 export type Action = 'create' | 'read' | 'update' | 'delete';
 
@@ -87,7 +87,7 @@ export interface Override {
 export interface UserAccess extends UserSummary {
   is_super_admin: boolean;
   overrides: Override[];
-  /** Effective: groups combined, then overrides. What the next access token carries. */
+  /** Effective: roles combined, then overrides. What the next access token carries. */
   permissions: string[];
 }
 
@@ -98,7 +98,7 @@ export interface ResourceRow {
   codes: Partial<Record<Action, string>>;
 }
 
-/** Groups the catalog into one row per resource, sorted by resource. */
+/** Arranges the catalog into one row per resource, sorted by resource. */
 export function resourceRows(permissions: readonly Permission[]): ResourceRow[] {
   const rows = new Map<string, ResourceRow>();
   for (const p of permissions) {
@@ -120,38 +120,38 @@ export function label(code: string): string {
 
 /**
  * The same rule as the backend: an override decides for its permission;
- * otherwise a permission is allowed if any of the given groups grants it.
+ * otherwise a permission is allowed if any of the given roles grants it.
  * Used to preview unsaved changes on the user page.
  */
 export function effectivePermissions(
-  groupCodes: ReadonlySet<string>,
+  roleCodes: ReadonlySet<string>,
   roles: readonly Role[],
   overrides: ReadonlyMap<string, Effect>,
   catalog: readonly Permission[],
 ): Set<string> {
-  const fromGroups = groupPermissions(groupCodes, roles);
+  const fromRoles = rolePermissions(roleCodes, roles);
   const result = new Set<string>();
   for (const { code } of catalog) {
     const effect = overrides.get(code);
-    if (effect === 'allow' || (effect === undefined && fromGroups.has(code))) {
+    if (effect === 'allow' || (effect === undefined && fromRoles.has(code))) {
       result.add(code);
     }
   }
   return result;
 }
 
-/** Every permission the given groups grant together. */
-export function groupPermissions(
-  groupCodes: ReadonlySet<string>,
+/** Every permission the given roles grant together. */
+export function rolePermissions(
+  roleCodes: ReadonlySet<string>,
   roles: readonly Role[],
 ): Set<string> {
-  return new Set(roles.filter((r) => groupCodes.has(r.code)).flatMap((r) => r.permissions));
+  return new Set(roles.filter((r) => roleCodes.has(r.code)).flatMap((r) => r.permissions));
 }
 
 /** Same rule as the backend: 2 to 50 lowercase letters, digits or underscores, starting with a letter. */
 export const ROLE_CODE_PATTERN = /^[a-z][a-z0-9_]{1,49}$/;
 
-/** Suggests a group code from its name: "Store Manager" -> "store_manager". */
+/** Suggests a role code from its name: "Store Manager" -> "store_manager". */
 export function suggestCode(name: string): string {
   return name
     .toLowerCase()

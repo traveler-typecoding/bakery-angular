@@ -30,7 +30,7 @@ Angular 22 (standalone components, signals, zoneless), Node 24.22.x (`.nvmrc`).
         └── features/                      # one folder per page / business area
             ├── login/                     # /login
             ├── home/                      # /
-            └── admin/                     # /admin/... groups, permissions, user access
+            └── admin/                     # /admin/... roles, permissions, user access
 ```
 
 New pages go under `features/` and are lazy-loaded. Pages for logged-in users
@@ -51,19 +51,19 @@ most 15 minutes).
 
 ## Access management (super admins only)
 
-The **Groups** and **Users** links in the top bar appear for `super_admin`
+The **Roles** and **Users** links in the top bar appear for `super_admin`
 users; `superAdminGuard` sends everyone else from `/admin` to the home page.
 
 | Page | What it does |
 |---|---|
-| `/admin/roles` | All groups (user and permission counts) and a form to create one. The code is suggested from the name and can't change later. |
-| `/admin/roles/:id` | Rename the group, tick its permissions (create/read/update/delete per data type, "All" per row), delete it once no user holds it. The built-in Super Admin group is read-only. |
-| `/admin/users` | All users with their groups and status, with a search box and **New user**. |
-| `/admin/users/new` | Create a user: full name, employee number, hire date, username (suggested from the name), password, and optional groups. Creates the employee record and the login together. |
-| `/admin/users/:id` | **Account**: full name, username, "Can log in" (you can't turn off your own). **Password**: set a new one; the user is logged out everywhere. **Groups**: tick the user's groups. **Permissions**: per permission choose **From groups**, **Allow** or **Deny**; ✓/✕ shows the result, including unsaved changes. Each section saves on its own. |
+| `/admin/roles` | All roles (user and permission counts) and a form to create one. The code is suggested from the name and can't change later. |
+| `/admin/roles/:id` | Rename the role, tick its permissions (create/read/update/delete per data type, "All" per row), delete it once no user holds it. The built-in Super Admin role is read-only. |
+| `/admin/users` | All users with their roles and status, with a search box and **New user**. |
+| `/admin/users/new` | Create a user: full name, employee number, hire date, username (suggested from the name), password, and optional roles. Creates the employee record and the login together. |
+| `/admin/users/:id` | **Account**: full name, username, "Can log in" (you can't turn off your own). **Password**: set a new one; the user is logged out everywhere. **Roles**: tick the user's roles. **Permissions**: per permission choose **From roles**, **Allow** or **Deny**; ✓/✕ shows the result, including unsaved changes. Each section saves on its own. |
 
-The API is in bakery-golang (`/api/v1/admin/...`); the backend calls groups
-`roles`. Groups and their permissions are the same everywhere, for all outlets.
+The API is in bakery-golang (`/api/v1/admin/...`). Roles and their
+permissions apply to all outlets.
 
 ## How login works
 

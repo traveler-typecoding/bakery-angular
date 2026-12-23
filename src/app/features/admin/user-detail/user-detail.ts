@@ -12,7 +12,7 @@ import {
   USERNAME_PATTERN,
   Effect,
   effectivePermissions,
-  groupPermissions,
+  rolePermissions,
   label,
   Override,
   Permission,
@@ -30,14 +30,14 @@ interface Status {
   text: string;
 }
 
-/** A cell's choice: follow the groups (''), or override for this user. */
+/** A cell's choice: follow the roles (''), or override for this user. */
 type Choice = '' | Effect;
 
 const APPLIES_LATER = 'The user gets the change when their session refreshes (within 15 minutes).';
 
 /**
  * /admin/users/:id: a user's account (name, username, login on/off,
- * password), groups and personal allow/deny overrides. Each card saves on
+ * password), roles and personal allow/deny overrides. Each card saves on
  * its own and keeps the unsaved edits of the others.
  */
 @Component({
@@ -85,19 +85,21 @@ export class UserDetail implements OnInit {
   protected readonly passwordStatus = signal<Status | null>(null);
 
   protected readonly user = signal<UserAccess | null>(null);
-  private readonly roles = signal<Role[]>([]);
+  private readonly allRoles = signal<Role[]>([]);
   private readonly catalog = signal<Permission[]>([]);
   protected readonly rows = signal<ResourceRow[]>([]);
   protected readonly loadError = signal<string | null>(null);
 
-  /** Groups that can be given here: all but the built-in super_admin. */
-  protected readonly editableRoles = computed(() => this.roles().filter((r) => !r.built_in));
+  /** Roles that can be given here: all but the built-in super_admin. */
+  protected readonly editableRoles = computed(() => this.allRoles().filter((r) => !r.built_in));
 
-  protected readonly groups = signal<ReadonlySet<string>>(new Set());
-  private readonly savedGroups = signal<ReadonlySet<string>>(new Set());
-  protected readonly groupsDirty = computed(() => !sameSet(this.groups(), this.savedGroups()));
-  protected readonly savingGroups = signal(false);
-  protected readonly groupsStatus = signal<Status | null>(null);
+  protected readonly userRoles = signal<ReadonlySet<string>>(new Set());
+  private readonly savedUserRoles = signal<ReadonlySet<string>>(new Set());
+  protected readonly userRolesDirty = computed(
+    () => !sameSet(this.userRoles(), this.savedUserRoles()),
+  );
+  protected readonly savingUserRoles = signal(false);
+  protected readonly userRolesStatus = signal<Status | null>(null);
 
   protected readonly overrides = signal<ReadonlyMap<string, Effect>>(new Map());
   private readonly savedOverrides = signal<ReadonlyMap<string, Effect>>(new Map());
@@ -107,10 +109,10 @@ export class UserDetail implements OnInit {
   protected readonly savingOverrides = signal(false);
   protected readonly overridesStatus = signal<Status | null>(null);
 
-  /** What the ticked groups give, and the result after overrides (includes unsaved changes). */
-  protected readonly fromGroups = computed(() => groupPermissions(this.groups(), this.roles()));
+  /** What the ticked roles give, and the result after overrides (includes unsaved changes). */
+  protected readonly fromRoles = computed(() => rolePermissions(this.userRoles(), this.allRoles()));
   protected readonly effective = computed(() =>
-    effectivePermissions(this.groups(), this.roles(), this.overrides(), this.catalog()),
+    effectivePermissions(this.userRoles(), this.allRoles(), this.overrides(), this.catalog()),
   );
 
   ngOnInit(): void {
@@ -121,12 +123,12 @@ export class UserDetail implements OnInit {
       catalog: this.access.permissions(),
     }).subscribe({
       next: ({ user, roles, catalog }) => {
-        this.roles.set(roles);
+        this.allRoles.set(roles);
         this.catalog.set(catalog);
         this.rows.set(resourceRows(catalog));
         this.user.set(user);
         this.resetAccount(user);
-        this.resetGroups(user);
+        this.resetUserRoles(user);
         this.resetOverrides(user);
       },
       error: (err: unknown) => this.loadError.set(apiErrorMessage(err)),
@@ -188,13 +190,13 @@ export class UserDetail implements OnInit {
     });
   }
 
-  protected toggleGroup(code: string): void {
-    const next = new Set(this.groups());
+  protected toggleRole(code: string): void {
+    const next = new Set(this.userRoles());
     if (!next.delete(code)) {
       next.add(code);
     }
-    this.groups.set(next);
-    this.groupsStatus.set(null);
+    this.userRoles.set(next);
+    this.userRolesStatus.set(null);
   }
 
   protected choice(code: string): Choice {
@@ -212,9 +214,9 @@ export class UserDetail implements OnInit {
     this.overridesStatus.set(null);
   }
 
-  protected discardGroups(): void {
-    this.groups.set(this.savedGroups());
-    this.groupsStatus.set(null);
+  protected discardUserRoles(): void {
+    this.userRoles.set(this.savedUserRoles());
+    this.userRolesStatus.set(null);
   }
 
   protected discardOverrides(): void {
@@ -222,23 +224,23 @@ export class UserDetail implements OnInit {
     this.overridesStatus.set(null);
   }
 
-  protected saveGroups(): void {
+  protected saveUserRoles(): void {
     const user = this.user();
     if (!user) {
       return;
     }
-    this.savingGroups.set(true);
-    this.groupsStatus.set(null);
-    this.access.setUserRoles(user.id, [...this.groups()].sort()).subscribe({
+    this.savingUserRoles.set(true);
+    this.userRolesStatus.set(null);
+    this.access.setUserRoles(user.id, [...this.userRoles()].sort()).subscribe({
       next: (updated) => {
-        this.savingGroups.set(false);
+        this.savingUserRoles.set(false);
         this.user.set(updated);
-        this.resetGroups(updated); // unsaved override edits stay as they are
-        this.groupsStatus.set({ ok: true, text: `Groups saved. ${APPLIES_LATER}` });
+        this.resetUserRoles(updated); // unsaved override edits stay as they are
+        this.userRolesStatus.set({ ok: true, text: `Roles saved. ${APPLIES_LATER}` });
       },
       error: (err: unknown) => {
-        this.savingGroups.set(false);
-        this.groupsStatus.set({ ok: false, text: apiErrorMessage(err) });
+        this.savingUserRoles.set(false);
+        this.userRolesStatus.set({ ok: false, text: apiErrorMessage(err) });
       },
     });
   }
@@ -257,7 +259,7 @@ export class UserDetail implements OnInit {
       next: (updated) => {
         this.savingOverrides.set(false);
         this.user.set(updated);
-        this.resetOverrides(updated); // unsaved group edits stay as they are
+        this.resetOverrides(updated); // unsaved role edits stay as they are
         this.overridesStatus.set({ ok: true, text: `Permissions saved. ${APPLIES_LATER}` });
       },
       error: (err: unknown) => {
@@ -279,11 +281,11 @@ export class UserDetail implements OnInit {
     }
   }
 
-  private resetGroups(user: UserAccess): void {
+  private resetUserRoles(user: UserAccess): void {
     // super_admin is not editable here; it is shown separately.
-    const groups = new Set(user.roles.filter((code) => !this.isBuiltIn(code)));
-    this.savedGroups.set(groups);
-    this.groups.set(groups);
+    const codes = new Set(user.roles.filter((code) => !this.isBuiltIn(code)));
+    this.savedUserRoles.set(codes);
+    this.userRoles.set(codes);
   }
 
   private resetOverrides(user: UserAccess): void {
@@ -293,6 +295,6 @@ export class UserDetail implements OnInit {
   }
 
   private isBuiltIn(code: string): boolean {
-    return this.roles().some((r) => r.code === code && r.built_in);
+    return this.allRoles().some((r) => r.code === code && r.built_in);
   }
 }

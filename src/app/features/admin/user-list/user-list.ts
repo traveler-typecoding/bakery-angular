@@ -6,7 +6,7 @@ import { apiErrorMessage } from '../../../core/api-error';
 import { UserSummary } from '../access.models';
 import { AccessService } from '../access.service';
 
-/** /admin/users: every user with their groups, filterable by name. */
+/** /admin/users: every user with their roles, filterable by name. */
 @Component({
   selector: 'app-user-list',
   imports: [RouterLink],
@@ -17,7 +17,7 @@ export class UserList implements OnInit {
   private readonly access = inject(AccessService);
 
   protected readonly users = signal<UserSummary[] | null>(null);
-  /** Group code -> name, to show names instead of codes. */
+  /** Role code -> name, to show names instead of codes. */
   private readonly roleNames = signal(new Map<string, string>());
   protected readonly loadError = signal<string | null>(null);
   protected readonly query = signal('');

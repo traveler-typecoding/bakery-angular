@@ -12,7 +12,7 @@ interface Status {
   text: string;
 }
 
-/** /admin/roles/:id: rename a group, choose its permissions, delete it. */
+/** /admin/roles/:id: rename a role, choose its permissions, delete it. */
 @Component({
   selector: 'app-role-detail',
   imports: [ReactiveFormsModule, RouterLink],
@@ -148,7 +148,7 @@ export class RoleDetail implements OnInit {
 
   protected remove(): void {
     const role = this.role();
-    if (!role || !confirm(`Delete the group "${role.name}"? This can't be undone.`)) {
+    if (!role || !confirm(`Delete the role "${role.name}"? This can't be undone.`)) {
       return;
     }
     this.deleting.set(true);

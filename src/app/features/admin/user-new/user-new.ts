@@ -42,10 +42,10 @@ export class UserNew implements OnInit {
     confirm: ['', Validators.required],
   });
 
-  private readonly roles = signal<Role[]>([]);
-  /** Groups that can be given here: all but the built-in super_admin. */
-  protected readonly editableRoles = computed(() => this.roles().filter((r) => !r.built_in));
-  protected readonly groups = signal<ReadonlySet<string>>(new Set());
+  private readonly allRoles = signal<Role[]>([]);
+  /** Roles that can be given here: all but the built-in super_admin. */
+  protected readonly editableRoles = computed(() => this.allRoles().filter((r) => !r.built_in));
+  protected readonly userRoles = signal<ReadonlySet<string>>(new Set());
 
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -56,7 +56,7 @@ export class UserNew implements OnInit {
 
   ngOnInit(): void {
     this.access.roles().subscribe({
-      next: (roles) => this.roles.set(roles),
+      next: (roles) => this.allRoles.set(roles),
       error: (err: unknown) => this.error.set(apiErrorMessage(err)),
     });
   }
@@ -71,12 +71,12 @@ export class UserNew implements OnInit {
     this.usernameEdited = this.form.controls.username.value !== '';
   }
 
-  protected toggleGroup(code: string): void {
-    const next = new Set(this.groups());
+  protected toggleRole(code: string): void {
+    const next = new Set(this.userRoles());
     if (!next.delete(code)) {
       next.add(code);
     }
-    this.groups.set(next);
+    this.userRoles.set(next);
   }
 
   protected create(): void {
@@ -95,7 +95,7 @@ export class UserNew implements OnInit {
         full_name: v.full_name.trim(),
         employee_no: v.employee_no.trim(),
         hire_date: v.hire_date,
-        roles: [...this.groups()].sort(),
+        roles: [...this.userRoles()].sort(),
       })
       .subscribe({
         next: (user) => void this.router.navigate(['/admin/users', user.id]),

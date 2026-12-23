@@ -6,7 +6,7 @@ import { apiErrorMessage } from '../../../core/api-error';
 import { ROLE_CODE_PATTERN, Role, suggestCode } from '../access.models';
 import { AccessService } from '../access.service';
 
-/** /admin/roles: every group, and a form to create one. */
+/** /admin/roles: every role, and a form to create one. */
 @Component({
   selector: 'app-role-list',
   imports: [ReactiveFormsModule, RouterLink],

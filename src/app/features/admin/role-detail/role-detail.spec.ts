@@ -80,13 +80,13 @@ describe('RoleDetail', () => {
     );
   });
 
-  it("can't delete a group that users still hold", async () => {
+  it("can't delete a role that users still hold", async () => {
     await open(staff);
-    expect(button('Delete group').disabled).toBe(true);
+    expect(button('Delete role').disabled).toBe(true);
     expect(el.textContent).toContain('Still given to 1 user');
   });
 
-  it('renames the group with Angular, not a browser form submit', async () => {
+  it('renames the role with Angular, not a browser form submit', async () => {
     await open(staff);
     const input = el.querySelector<HTMLInputElement>('#role-name')!;
     input.value = 'Store Staff';
@@ -131,7 +131,7 @@ describe('RoleDetail', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Staff');
   });
 
-  it('shows the built-in Super Admin group read-only', async () => {
+  it('shows the built-in Super Admin role read-only', async () => {
     await open({
       id: 1,
       code: 'super_admin',
@@ -140,8 +140,8 @@ describe('RoleDetail', () => {
       user_count: 1,
       permissions: [],
     });
-    expect(el.textContent).toContain('built-in Super Admin group');
+    expect(el.textContent).toContain('built-in Super Admin role');
     expect(el.querySelector('table')).toBeNull();
-    expect(button('Delete group')).toBeUndefined();
+    expect(button('Delete role')).toBeUndefined();
   });
 });

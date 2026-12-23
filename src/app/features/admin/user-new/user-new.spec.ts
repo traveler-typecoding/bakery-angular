@@ -53,8 +53,10 @@ describe('UserNew', () => {
     el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
   }
 
-  it('offers editable groups only and suggests a username', async () => {
-    expect([...el.querySelectorAll('.group span')].map((s) => s.textContent)).toEqual(['Staff']);
+  it('offers editable roles only and suggests a username', async () => {
+    expect([...el.querySelectorAll('.role-option span')].map((s) => s.textContent)).toEqual([
+      'Staff',
+    ]);
     type('#full-name', 'Lucky Wijaya');
     await settle();
     expect(el.querySelector<HTMLInputElement>('#username')!.value).toBe('lucky.wijaya');
@@ -74,7 +76,7 @@ describe('UserNew', () => {
     type('#hire-date', '2026-01-05');
     type('#password', 'luckypass1');
     type('#confirm', 'luckypass1');
-    el.querySelector<HTMLInputElement>('.group input')!.click();
+    el.querySelector<HTMLInputElement>('.role-option input')!.click();
     await settle();
     submit();
 

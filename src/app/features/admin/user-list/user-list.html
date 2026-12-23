@@ -1,7 +1,7 @@
 <header class="page-header">
   <div>
     <h1>Users</h1>
-    <p class="muted">Edit a user's account, groups and personal permissions.</p>
+    <p class="muted">Edit a user's account, roles and personal permissions.</p>
   </div>
   <div class="actions">
     <label class="search">
@@ -29,7 +29,7 @@
         <tr>
           <th>Name</th>
           <th>Username</th>
-          <th>Groups</th>
+          <th>Roles</th>
           <th>Status</th>
           <th><span class="sr-only">Actions</span></th>
         </tr>
@@ -42,7 +42,7 @@
             </td>
             <td>{{ user.username }}</td>
             <td>
-              <div class="groups">
+              <div class="role-badges">
                 @for (code of user.roles; track code) {
                   <span class="badge">{{ roleName(code) }}</span>
                 } @empty {

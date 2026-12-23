@@ -1,4 +1,4 @@
-<a class="back" routerLink="/admin/roles">← Groups</a>
+<a class="back" routerLink="/admin/roles">← Roles</a>
 
 @if (loadError(); as message) {
   <p class="alert" role="alert">{{ message }}</p>
@@ -16,8 +16,8 @@
 
   @if (r.built_in) {
     <p class="alert info">
-      This is the built-in Super Admin group. Its users may do everything, and only they can manage
-      groups and permissions. It can't be changed or deleted, and it is given with the seed command,
+      This is the built-in Super Admin role. Its users may do everything, and only they can manage
+      roles and permissions. It can't be changed or deleted, and it is given with the seed command,
       not on this page.
     </p>
   } @else {
@@ -41,7 +41,7 @@
       <div class="card-header">
         <div>
           <h2>Permissions</h2>
-          <p class="muted">What every user in this group may do, at all outlets.</p>
+          <p class="muted">What every user in this role may do, at all outlets.</p>
         </div>
       </div>
 
@@ -111,14 +111,14 @@
     <section class="card">
       <div class="card-header">
         <div>
-          <h2>Delete group</h2>
+          <h2>Delete role</h2>
           @if (r.user_count > 0) {
             <p class="muted">
               Still given to {{ r.user_count }} {{ r.user_count === 1 ? 'user' : 'users' }}. Remove
               it from them on the Users page first.
             </p>
           } @else {
-            <p class="muted">Removes the group and its permissions.</p>
+            <p class="muted">Removes the role and its permissions.</p>
           }
         </div>
         <button
@@ -127,7 +127,7 @@
           (click)="remove()"
           [disabled]="deleting() || r.user_count > 0"
         >
-          {{ deleting() ? 'Deleting…' : 'Delete group' }}
+          {{ deleting() ? 'Deleting…' : 'Delete role' }}
         </button>
       </div>
       @if (deleteError(); as message) {

@@ -5,12 +5,12 @@ export const adminRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'roles' },
   {
     path: 'roles',
-    title: 'Groups · Bakery',
+    title: 'Roles · Bakery',
     loadComponent: () => import('./role-list/role-list').then((m) => m.RoleList),
   },
   {
     path: 'roles/:id',
-    title: 'Group · Bakery',
+    title: 'Role · Bakery',
     loadComponent: () => import('./role-detail/role-detail').then((m) => m.RoleDetail),
   },
   {

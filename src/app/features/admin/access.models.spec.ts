@@ -25,7 +25,7 @@ function role(code: string, permissions: string[]): Role {
 }
 
 describe('access.models', () => {
-  it('resourceRows groups the catalog per resource, sorted', () => {
+  it('resourceRows arranges the catalog per resource, sorted', () => {
     const rows = resourceRows(catalog);
     expect(rows.map((r) => r.resource)).toEqual(['employees', 'item_categories', 'outlets']);
     expect(rows[2].codes).toEqual({ read: 'outlets.read', create: 'outlets.create' });
@@ -37,7 +37,7 @@ describe('access.models', () => {
     expect(label('store_manager')).toBe('Store manager');
   });
 
-  it('effectivePermissions: override wins, else any group grants', () => {
+  it('effectivePermissions: override wins, else any role grants', () => {
     // Lucky's example: Staff reads outlets and employees; Lucky may also
     // create outlets but may not read employees.
     const roles = [
@@ -52,7 +52,7 @@ describe('access.models', () => {
     expect([...result].sort()).toEqual(['outlets.create', 'outlets.read']);
   });
 
-  it('effectivePermissions with no groups and no overrides is empty', () => {
+  it('effectivePermissions with no roles and no overrides is empty', () => {
     expect(
       effectivePermissions(new Set(), [role('staff', ['outlets.read'])], new Map(), catalog).size,
     ).toBe(0);

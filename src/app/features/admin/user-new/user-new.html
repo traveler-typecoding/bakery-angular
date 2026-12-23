@@ -75,20 +75,20 @@
   </section>
 
   <section class="card">
-    <h2>Groups</h2>
-    <p class="muted">Optional. You can change groups and personal permissions afterwards.</p>
-    <div class="group-list">
+    <h2>Roles</h2>
+    <p class="muted">Optional. You can change roles and personal permissions afterwards.</p>
+    <div class="role-options">
       @for (role of editableRoles(); track role.id) {
-        <label class="group">
+        <label class="role-option">
           <input
             type="checkbox"
-            [checked]="groups().has(role.code)"
-            (change)="toggleGroup(role.code)"
+            [checked]="userRoles().has(role.code)"
+            (change)="toggleRole(role.code)"
           />
           <span>{{ role.name }}</span>
         </label>
       } @empty {
-        <p class="muted">No groups yet.</p>
+        <p class="muted">No roles yet.</p>
       }
     </div>
   </section>

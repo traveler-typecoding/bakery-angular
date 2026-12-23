@@ -24,7 +24,7 @@
 
   @if (u.is_super_admin) {
     <p class="alert info">
-      This user is a Super Admin and may do everything, whatever is set below. The Super Admin group
+      This user is a Super Admin and may do everything, whatever is set below. The Super Admin role
       is given and removed with the seed command, not on this page.
     </p>
   }
@@ -117,18 +117,18 @@
   <section class="card">
     <div class="card-header">
       <div>
-        <h2>Groups</h2>
-        <p class="muted">The user gets every permission of every group ticked here.</p>
+        <h2>Roles</h2>
+        <p class="muted">The user gets every permission of every role ticked here.</p>
       </div>
     </div>
 
-    <div class="group-list">
+    <div class="role-options">
       @for (role of editableRoles(); track role.id) {
-        <label class="group">
+        <label class="role-option">
           <input
             type="checkbox"
-            [checked]="groups().has(role.code)"
-            (change)="toggleGroup(role.code)"
+            [checked]="userRoles().has(role.code)"
+            (change)="toggleRole(role.code)"
           />
           <span>
             <strong>{{ role.name }}</strong>
@@ -137,25 +137,29 @@
         </label>
       } @empty {
         <p class="muted">
-          No groups yet. <a routerLink="/admin/roles">Create one on the Groups page.</a>
+          No roles yet. <a routerLink="/admin/roles">Create one on the Roles page.</a>
         </p>
       }
     </div>
 
-    @if (groupsStatus(); as s) {
+    @if (userRolesStatus(); as s) {
       <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
     }
     <div class="actions footer">
-      <button type="button" (click)="discardGroups()" [disabled]="!groupsDirty() || savingGroups()">
+      <button
+        type="button"
+        (click)="discardUserRoles()"
+        [disabled]="!userRolesDirty() || savingUserRoles()"
+      >
         Discard
       </button>
       <button
         type="button"
         class="primary"
-        (click)="saveGroups()"
-        [disabled]="!groupsDirty() || savingGroups()"
+        (click)="saveUserRoles()"
+        [disabled]="!userRolesDirty() || savingUserRoles()"
       >
-        {{ savingGroups() ? 'Saving…' : 'Save groups' }}
+        {{ savingUserRoles() ? 'Saving…' : 'Save roles' }}
       </button>
     </div>
   </section>
@@ -165,7 +169,7 @@
       <div>
         <h2>Permissions</h2>
         <p class="muted">
-          <strong>From groups</strong> follows the groups above. <strong>Allow</strong> or
+          <strong>From roles</strong> follows the roles above. <strong>Allow</strong> or
           <strong>Deny</strong> overrides them for this user only. ✓ is the result, including
           unsaved changes.
         </p>
@@ -195,7 +199,7 @@
                       [attr.aria-label]="label(action) + ' ' + row.label"
                     >
                       <option value="" [selected]="choice(code) === ''">
-                        From groups ({{ fromGroups().has(code) ? 'yes' : 'no' }})
+                        From roles ({{ fromRoles().has(code) ? 'yes' : 'no' }})
                       </option>
                       <option value="allow" [selected]="choice(code) === 'allow'">Allow</option>
                       <option value="deny" [selected]="choice(code) === 'deny'">Deny</option>
