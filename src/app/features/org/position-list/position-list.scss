@@ -1,0 +1,25 @@
+.new-item {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1rem;
+
+  button {
+    margin-top: 1.6rem;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-weight: 600;
+  }
+}
+
+.alert {
+  margin: 1rem 0 0;
+}

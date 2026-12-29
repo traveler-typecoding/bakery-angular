@@ -3,6 +3,12 @@
 
   <nav aria-label="Main">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+    @if (canSeeOutlets()) {
+      <a routerLink="/outlets" routerLinkActive="active">Outlets</a>
+    }
+    @if (canSeePositions()) {
+      <a routerLink="/positions" routerLinkActive="active">Positions</a>
+    }
     @if (isSuperAdmin()) {
       <a routerLink="/admin/roles" routerLinkActive="active">Roles</a>
       <a routerLink="/admin/users" routerLinkActive="active">Users</a>

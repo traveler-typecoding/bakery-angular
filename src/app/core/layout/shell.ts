@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
@@ -16,6 +16,8 @@ export class Shell {
 
   protected readonly user = this.auth.user;
   protected readonly isSuperAdmin = this.auth.isSuperAdmin;
+  protected readonly canSeeOutlets = computed(() => this.auth.can('outlets', 'read'));
+  protected readonly canSeePositions = computed(() => this.auth.can('positions', 'read'));
   protected readonly loggingOut = signal(false);
 
   protected logout(): void {

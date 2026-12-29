@@ -4,6 +4,7 @@ import { map, Observable } from 'rxjs';
 
 import { API_BASE } from '../../core/api';
 import {
+  NewAssignment,
   NewUser,
   Override,
   Permission,
@@ -80,5 +81,20 @@ export class AccessService {
 
   setUserOverrides(id: number, overrides: Override[]): Observable<UserAccess> {
     return this.http.put<UserAccess>(`${BASE}/users/${id}/permissions`, { overrides });
+  }
+
+  /** Gives the user a job; a main job replaces the current main job from its start date. */
+  addAssignment(id: number, assignment: NewAssignment): Observable<UserAccess> {
+    return this.http.post<UserAccess>(`${BASE}/users/${id}/assignments`, assignment);
+  }
+
+  /**
+   * Ends a job: validTo (YYYY-MM-DD) is the first day without it. Ending a
+   * job on its start date removes it.
+   */
+  endAssignment(id: number, assignmentId: number, validTo: string): Observable<UserAccess> {
+    return this.http.put<UserAccess>(`${BASE}/users/${id}/assignments/${assignmentId}/end`, {
+      valid_to: validTo,
+    });
   }
 }

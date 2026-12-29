@@ -50,6 +50,23 @@ const lucky: UserAccess = {
   is_super_admin: false,
   overrides: [],
   permissions: ['employees.read', 'outlets.read'],
+  job_history: [],
+  assignments: [
+    {
+      id: 11,
+      outlet_id: 3,
+      outlet_code: 'JKT-01',
+      outlet_name: 'Jakarta Central',
+      position_id: 4,
+      position_code: 'baker',
+      position_name: 'Baker',
+      is_primary: true,
+      valid_from: '2026-01-05',
+      valid_to: null,
+      change_reason: 'hire',
+      note: '',
+    },
+  ],
 };
 
 describe('UserDetail', () => {
@@ -71,6 +88,10 @@ describe('UserDetail', () => {
     http.expectOne('/api/v1/admin/roles').flush({ roles });
     http.expectOne('/api/v1/admin/permissions').flush({ permissions: catalog });
     await fixture.whenStable();
+    // The Outlet and position card loads what can be chosen.
+    http.expectOne('/api/v1/outlets').flush({ outlets: [] });
+    http.expectOne('/api/v1/positions').flush({ positions: [] });
+    await fixture.whenStable();
   });
 
   afterEach(() => http.verify());
@@ -88,6 +109,19 @@ describe('UserDetail', () => {
       (b) => b.textContent?.trim() === text,
     ) as HTMLButtonElement;
   }
+
+  it('shows the user’s outlet and position card', () => {
+    const cells = [...el.querySelectorAll('app-user-jobs table:not(.history) td')].map((td) =>
+      td.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(cells).toEqual([
+      'Baker Main job',
+      'Jakarta Central (JKT-01)',
+      '2026-01-05',
+      '—',
+      'Hire',
+    ]);
+  });
 
   it('lists editable roles only, with the user’s ticked', () => {
     const labels = [...el.querySelectorAll('.role-option strong')].map((s) => s.textContent);

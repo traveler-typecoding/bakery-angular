@@ -1,0 +1,60 @@
+h2 + .muted {
+  margin: 0.25rem 0 1rem;
+}
+
+h3 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1rem;
+}
+
+h3 + .muted {
+  margin: -0.25rem 0 0.75rem;
+}
+
+.empty {
+  margin: 0;
+}
+
+.note {
+  display: block;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-weight: 600;
+  }
+
+  select {
+    padding: 0.6rem 0.75rem;
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.alert {
+  margin: 1rem 0 0;
+}
+
+.footer {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}

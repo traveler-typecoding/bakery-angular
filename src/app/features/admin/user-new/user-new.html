@@ -36,6 +36,47 @@
   </section>
 
   <section class="card">
+    <h2>Outlet and position</h2>
+    <p class="muted">
+      The employee's main job, starting on the hire date. Optional: leave both empty for someone who
+      doesn't work at an outlet.
+    </p>
+    <div class="fields">
+      <div class="field">
+        <label for="outlet">Outlet</label>
+        <select id="outlet" formControlName="outlet_id">
+          <option [ngValue]="null">— None —</option>
+          @for (outlet of outlets(); track outlet.id) {
+            <option [ngValue]="outlet.id">{{ outlet.name }} ({{ outlet.code }})</option>
+          }
+        </select>
+        @if (outletsLoaded() && outlets().length === 0) {
+          <small class="muted">
+            No active outlets yet. <a routerLink="/outlets">Add one on the Outlets page.</a>
+          </small>
+        }
+      </div>
+      <div class="field">
+        <label for="position">Position</label>
+        <select id="position" formControlName="position_id">
+          <option [ngValue]="null">— None —</option>
+          @for (position of positions(); track position.id) {
+            <option [ngValue]="position.id">{{ position.name }}</option>
+          }
+        </select>
+        @if (positionsLoaded() && positions().length === 0) {
+          <small class="muted">
+            No active positions yet. <a routerLink="/positions">Add one on the Positions page.</a>
+          </small>
+        }
+      </div>
+    </div>
+    @if (jobIncomplete()) {
+      <small class="field-error">Choose both an outlet and a position, or neither.</small>
+    }
+  </section>
+
+  <section class="card">
     <h2>Login</h2>
     <div class="fields">
       <div class="field">

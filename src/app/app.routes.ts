@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard, superAdminGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, permissionGuard, superAdminGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -20,6 +20,16 @@ export const routes: Routes = [
         pathMatch: 'full',
         title: 'Home · Bakery',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
+      },
+      {
+        path: 'outlets',
+        canActivate: [permissionGuard('outlets', 'read')],
+        loadChildren: () => import('./features/org/org.routes').then((m) => m.outletRoutes),
+      },
+      {
+        path: 'positions',
+        canActivate: [permissionGuard('positions', 'read')],
+        loadChildren: () => import('./features/org/org.routes').then((m) => m.positionRoutes),
       },
       {
         path: 'admin',

@@ -1,0 +1,87 @@
+<a class="back" routerLink="/positions">← Positions</a>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (position(); as p) {
+  <header class="page-header">
+    <div>
+      <h1>{{ p.name }}</h1>
+      <p class="muted">
+        <code>{{ p.code }}</code> ·
+        @if (p.is_active) {
+          <span class="badge neutral">Active</span>
+        } @else {
+          <span class="badge danger">Inactive</span>
+        }
+      </p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Details</h2>
+    @if (!canUpdate()) {
+      <p class="muted">You can view this position but not change it.</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="position-name">Name</label>
+          <input id="position-name" formControlName="name" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field-error">Name is required (at most 100 characters).</small>
+          }
+        </div>
+        <div class="field">
+          <label for="position-code">Code</label>
+          <input id="position-code" formControlName="code" />
+          @if (form.controls.code.touched && form.controls.code.invalid) {
+            <small class="field-error">
+              2 to 50 lowercase letters, digits or _, starting with a letter.
+            </small>
+          }
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" formControlName="is_active" />
+        <span>
+          Active
+          <small class="muted">(inactive positions can't be chosen for new employees)</small>
+        </span>
+      </label>
+      @if (saveStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+      @if (canUpdate()) {
+        <div class="actions footer">
+          <button type="submit" class="primary" [disabled]="saving() || form.pristine">
+            {{ saving() ? 'Saving…' : 'Save position' }}
+          </button>
+        </div>
+      }
+    </form>
+  </section>
+
+  @if (canDelete()) {
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Delete position</h2>
+          <p class="muted">
+            Only a position no employee has ever held can be deleted. Otherwise make it inactive
+            instead.
+          </p>
+        </div>
+        <button type="button" class="danger" (click)="remove()" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete position' }}
+        </button>
+      </div>
+      @if (deleteError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+    </section>
+  }
+} @else if (!loadError()) {
+  <p class="muted">Loading…</p>
+}

@@ -24,6 +24,7 @@ import {
   UserAccess,
 } from '../access.models';
 import { AccessService } from '../access.service';
+import { UserJobs } from '../user-jobs/user-jobs';
 
 interface Status {
   ok: boolean;
@@ -37,12 +38,13 @@ const APPLIES_LATER = 'The user gets the change when their session refreshes (wi
 
 /**
  * /admin/users/:id: a user's account (name, username, login on/off,
- * password), roles and personal allow/deny overrides. Each card saves on
- * its own and keeps the unsaved edits of the others.
+ * password), outlet and position (UserJobs), roles and personal allow/deny
+ * overrides. Each card saves on its own and keeps the unsaved edits of the
+ * others.
  */
 @Component({
   selector: 'app-user-detail',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, UserJobs],
   templateUrl: './user-detail.html',
   styleUrl: './user-detail.scss',
 })

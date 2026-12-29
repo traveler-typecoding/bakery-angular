@@ -73,6 +73,8 @@
     </form>
   </section>
 
+  <app-user-jobs [user]="u" (saved)="user.set($event)" />
+
   <section class="card">
     <h2>Password</h2>
     <p class="muted">Sets a new password and logs the user out on every device.</p>

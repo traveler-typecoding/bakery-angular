@@ -1,0 +1,96 @@
+<header class="page-header">
+  <div>
+    <h1>Positions</h1>
+    <p class="muted">
+      Job titles such as Baker or Cashier. What a user may do in the app comes from their roles, not
+      their position.
+    </p>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+<section class="card">
+  @if (positions(); as list) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (position of list; track position.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/positions', position.id]">{{ position.name }}</a>
+            </td>
+            <td>
+              <code>{{ position.code }}</code>
+            </td>
+            <td>
+              @if (position.is_active) {
+                <span class="badge neutral">Active</span>
+              } @else {
+                <span class="badge danger">Inactive</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="muted">No positions yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (!loadError()) {
+    <p class="muted">Loading…</p>
+  }
+</section>
+
+@if (canCreate()) {
+  <section class="card">
+    <h2>New position</h2>
+
+    <form class="new-item" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <div class="field">
+        <label for="position-name">Name</label>
+        <input
+          id="position-name"
+          formControlName="name"
+          placeholder="e.g. Store Manager"
+          (input)="nameChanged()"
+        />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="field-error">Name is required (at most 100 characters).</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="position-code">Code</label>
+        <input
+          id="position-code"
+          formControlName="code"
+          placeholder="e.g. store_manager"
+          (input)="codeChanged()"
+        />
+        @if (form.controls.code.touched && form.controls.code.invalid) {
+          <small class="field-error"
+            >2 to 50 lowercase letters, digits or _, starting with a letter.</small
+          >
+        }
+      </div>
+
+      <button type="submit" class="primary" [disabled]="creating()">
+        {{ creating() ? 'Adding…' : 'Add position' }}
+      </button>
+    </form>
+
+    @if (createStatus(); as s) {
+      <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+    }
+  </section>
+}

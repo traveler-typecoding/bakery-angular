@@ -1,0 +1,212 @@
+<section class="card">
+  <h2>Outlet and position</h2>
+  <p class="muted">
+    An employee can hold several positions at several outlets; one of them is the main job. Changes
+    keep the history: an old job gets an end date and moves to Job history.
+  </p>
+
+  @if (jobs().length) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Position</th>
+          <th>Outlet</th>
+          <th>Start date</th>
+          <th>End date</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (job of jobs(); track job.id) {
+          <tr>
+            <td>
+              {{ job.position_name }}
+              @if (job.is_primary) {
+                <span class="badge">Main job</span>
+              }
+            </td>
+            <td>
+              {{ job.outlet_name }} <span class="muted">({{ job.outlet_code }})</span>
+            </td>
+            <td>{{ job.valid_from }}</td>
+            <td>{{ job.valid_to ?? '—' }}</td>
+            <td>
+              {{ reasonLabel(job.change_reason) }}
+              @if (job.note) {
+                <small class="muted note">{{ job.note }}</small>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="muted empty">No outlet or position yet.</p>
+  }
+
+  @if (loadError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+
+  <h3>Add or change a job</h3>
+  <form [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+    <div class="fields">
+      <div class="field">
+        <label for="job-outlet">Outlet</label>
+        <select id="job-outlet" formControlName="outlet_id">
+          <option [ngValue]="null">— Choose —</option>
+          @for (outlet of outlets(); track outlet.id) {
+            <option [ngValue]="outlet.id">{{ outlet.name }} ({{ outlet.code }})</option>
+          }
+        </select>
+        @if (loaded() && outlets().length === 0) {
+          <small class="muted">
+            No active outlets yet. <a routerLink="/outlets">Add one on the Outlets page.</a>
+          </small>
+        } @else if (addForm.controls.outlet_id.touched && addForm.controls.outlet_id.invalid) {
+          <small class="field-error">Choose an outlet.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="job-position">Position</label>
+        <select id="job-position" formControlName="position_id">
+          <option [ngValue]="null">— Choose —</option>
+          @for (position of positions(); track position.id) {
+            <option [ngValue]="position.id">{{ position.name }}</option>
+          }
+        </select>
+        @if (loaded() && positions().length === 0) {
+          <small class="muted">
+            No active positions yet. <a routerLink="/positions">Add one on the Positions page.</a>
+          </small>
+        } @else if (addForm.controls.position_id.touched && addForm.controls.position_id.invalid) {
+          <small class="field-error">Choose a position.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="job-from">Start date</label>
+        <input id="job-from" type="date" formControlName="valid_from" />
+        @if (addForm.controls.valid_from.touched && addForm.controls.valid_from.invalid) {
+          <small class="field-error">Start date is required.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="job-reason">Reason</label>
+        <select id="job-reason" formControlName="change_reason">
+          @for (reason of reasons; track reason.code) {
+            <option [ngValue]="reason.code">{{ reason.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="field wide">
+        <label for="job-note">Note <span class="muted">(optional)</span></label>
+        <input id="job-note" formControlName="note" />
+        @if (addForm.controls.note.invalid) {
+          <small class="field-error">At most 500 characters.</small>
+        }
+      </div>
+    </div>
+    <label class="check">
+      <input type="checkbox" formControlName="is_primary" />
+      <span>
+        Main job
+        <small class="muted main-hint">
+          @if (!addForm.controls.is_primary.value) {
+            (an extra job next to the others)
+          } @else if (mainJob(); as main) {
+            ({{ jobLabel(main) }} ends on the start date, or is replaced if it starts that same day)
+          } @else {
+            (used by payroll and reports)
+          }
+        </small>
+      </span>
+    </label>
+    @if (addStatus(); as s) {
+      <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+    }
+    <div class="actions footer">
+      <button type="submit" class="primary" [disabled]="adding()">
+        {{ adding() ? 'Saving…' : 'Save job' }}
+      </button>
+    </div>
+  </form>
+
+  @if (jobs().length) {
+    <h3>End a job</h3>
+    <p class="muted">
+      The end date is the first day without the job. To fix a job entered by mistake, end it on its
+      start date: that removes it.
+    </p>
+    <form [formGroup]="endForm" (ngSubmit)="end()" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="end-job">Job</label>
+          <select id="end-job" formControlName="assignment_id">
+            <option [ngValue]="null">— Choose —</option>
+            @for (job of jobs(); track job.id) {
+              <option [ngValue]="job.id">{{ jobLabel(job) }} (from {{ job.valid_from }})</option>
+            }
+          </select>
+          @if (endForm.controls.assignment_id.touched && endForm.controls.assignment_id.invalid) {
+            <small class="field-error">Choose a job.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="end-date">End date</label>
+          <input id="end-date" type="date" formControlName="valid_to" />
+          @if (endForm.controls.valid_to.touched && endForm.controls.valid_to.invalid) {
+            <small class="field-error">End date is required.</small>
+          }
+        </div>
+      </div>
+      @if (endStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+      <div class="actions footer">
+        <button type="submit" class="danger" [disabled]="ending()">
+          {{ ending() ? 'Ending…' : 'End job' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <h3>Job history</h3>
+  @if (history().length) {
+    <table class="table history">
+      <thead>
+        <tr>
+          <th>Position</th>
+          <th>Outlet</th>
+          <th>Start date</th>
+          <th>End date</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (job of history(); track job.id) {
+          <tr>
+            <td>
+              {{ job.position_name }}
+              @if (job.is_primary) {
+                <span class="badge neutral">Main job</span>
+              }
+            </td>
+            <td>
+              {{ job.outlet_name }} <span class="muted">({{ job.outlet_code }})</span>
+            </td>
+            <td>{{ job.valid_from }}</td>
+            <td>{{ job.valid_to }}</td>
+            <td>
+              {{ reasonLabel(job.change_reason) }}
+              @if (job.note) {
+                <small class="muted note">{{ job.note }}</small>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="muted empty">No earlier jobs.</p>
+  }
+</section>

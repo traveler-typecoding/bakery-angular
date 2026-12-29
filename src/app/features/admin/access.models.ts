@@ -44,6 +44,9 @@ export interface NewUser {
   employee_no: string;
   hire_date: string; // YYYY-MM-DD
   roles: string[];
+  /** First job from the hire date: both ids, or both null for none. */
+  outlet_id: number | null;
+  position_id: number | null;
 }
 
 /** Body of PUT /admin/users/:id. */
@@ -84,11 +87,57 @@ export interface Override {
   effect: Effect;
 }
 
+/** A position the employee holds at an outlet, now or starting later. */
+export interface Assignment {
+  id: number;
+  outlet_id: number;
+  outlet_code: string;
+  outlet_name: string;
+  position_id: number;
+  position_code: string;
+  position_name: string;
+  /** The main job, used by payroll and reports. At most one at a time. */
+  is_primary: boolean;
+  valid_from: string; // YYYY-MM-DD, first day of the job
+  valid_to: string | null; // YYYY-MM-DD, first day without it; null = open-ended
+  change_reason: ChangeReason;
+  note: string;
+}
+
+export type ChangeReason =
+  'hire' | 'promotion' | 'demotion' | 'transfer' | 'position_change' | 'additional' | 'other';
+
+/** Every change reason with its label, in the order offered. */
+export const CHANGE_REASONS: readonly { code: ChangeReason; label: string }[] = [
+  { code: 'hire', label: 'Hire' },
+  { code: 'promotion', label: 'Promotion' },
+  { code: 'demotion', label: 'Demotion' },
+  { code: 'transfer', label: 'Transfer' },
+  { code: 'position_change', label: 'Position change' },
+  { code: 'additional', label: 'Additional job' },
+  { code: 'other', label: 'Other (e.g. correction)' },
+];
+
+/** Body of POST /admin/users/:id/assignments. */
+export interface NewAssignment {
+  outlet_id: number;
+  position_id: number;
+  valid_from: string; // YYYY-MM-DD
+  /** Replaces the current main job from valid_from. */
+  is_primary: boolean;
+  change_reason: ChangeReason;
+  note: string;
+}
+
 export interface UserAccess extends UserSummary {
   is_super_admin: boolean;
   overrides: Override[];
   /** Effective: roles combined, then overrides. What the next access token carries. */
   permissions: string[];
+  /** Jobs that haven't ended, primary first. */
+  assignments: Assignment[];
+  /** Jobs that have ended (valid_to today or earlier), most recently ended first. */
+  job_history: Assignment[];
 }
 
 /** One row of a permission table: a resource and its permission code per action. */
