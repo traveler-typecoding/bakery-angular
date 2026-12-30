@@ -1,0 +1,165 @@
+<section class="card">
+  <h2>Suppliers</h2>
+  <p class="muted">Where the bakery can buy this item from.</p>
+
+  @if (loadError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  } @else if (links(); as list) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Supplier</th>
+          <th>Supplier's item code</th>
+          <th>Note</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (link of list; track link.id) {
+          <tr>
+            <td>
+              @if (canOpenSuppliers()) {
+                <a [routerLink]="['/suppliers', link.supplier_id]">{{ link.supplier_name }}</a>
+              } @else {
+                {{ link.supplier_name }}
+              }
+              <code>{{ link.supplier_code }}</code>
+            </td>
+            <td>{{ link.supplier_sku || '—' }}</td>
+            <td>{{ link.note || '—' }}</td>
+            <td>
+              @if (link.is_preferred) {
+                <span class="badge">Main supplier</span>
+              }
+              @if (!link.supplier_is_active) {
+                <span class="badge danger">Inactive supplier</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="muted">No suppliers yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (canEdit()) {
+      <h3>Add a supplier</h3>
+      <form class="new-item" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+        <div class="field">
+          <label for="link-supplier">Supplier</label>
+          <select id="link-supplier" formControlName="supplier_id">
+            <option [ngValue]="null" disabled>Choose a supplier</option>
+            @for (s of choices(); track s.id) {
+              <option [ngValue]="s.id">{{ s.name }} ({{ s.code }})</option>
+            }
+          </select>
+          @if (addForm.controls.supplier_id.touched && addForm.controls.supplier_id.invalid) {
+            <small class="field-error">Choose an active supplier.</small>
+          } @else if (!choices().length) {
+            <small class="muted">Every active supplier is already on the list.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="link-sku">Supplier's item code <span class="muted">(optional)</span></label>
+          <input id="link-sku" formControlName="supplier_sku" />
+          @if (addForm.controls.supplier_sku.invalid) {
+            <small class="field-error">At most 50 characters.</small>
+          } @else {
+            <small class="muted"
+              >The supplier's own number for this item, e.g. from their price list. Leave it empty
+              if they don't have one.</small
+            >
+          }
+        </div>
+        <div class="field wide">
+          <label for="link-note">Note <span class="muted">(optional)</span></label>
+          <input id="link-note" formControlName="note" />
+          @if (addForm.controls.note.invalid) {
+            <small class="field-error">At most 500 characters.</small>
+          }
+        </div>
+        <label class="check wide">
+          <input type="checkbox" formControlName="is_preferred" />
+          <span>
+            Main supplier
+            @if (addReplaces(); as name) {
+              <small class="muted">(replaces {{ name }})</small>
+            }
+          </span>
+        </label>
+        <button type="submit" class="primary" [disabled]="busy()">Add supplier</button>
+      </form>
+      @if (addStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+
+      @if (list.length) {
+        <h3>Change or remove a supplier</h3>
+        <form class="new-item" [formGroup]="changeForm" (ngSubmit)="save()" novalidate>
+          <div class="field">
+            <label for="change-link">Supplier</label>
+            <select id="change-link" formControlName="link_id">
+              <option [ngValue]="null" disabled>Choose a supplier</option>
+              @for (link of list; track link.id) {
+                <option [ngValue]="link.id">{{ link.supplier_name }}</option>
+              }
+            </select>
+            @if (changeForm.controls.link_id.touched && changeForm.controls.link_id.invalid) {
+              <small class="field-error">Choose a supplier from the list.</small>
+            }
+          </div>
+          <div class="field">
+            <label for="change-sku"
+              >Supplier's item code <span class="muted">(optional)</span></label
+            >
+            <input id="change-sku" formControlName="supplier_sku" />
+            @if (changeForm.controls.supplier_sku.invalid) {
+              <small class="field-error">At most 50 characters.</small>
+            } @else {
+              <small class="muted"
+                >The supplier's own number for this item, e.g. from their price list. Leave it empty
+                if they don't have one.</small
+              >
+            }
+          </div>
+          <div class="field wide">
+            <label for="change-note">Note</label>
+            <input id="change-note" formControlName="note" />
+            @if (changeForm.controls.note.invalid) {
+              <small class="field-error">At most 500 characters.</small>
+            }
+          </div>
+          <label class="check wide">
+            <input type="checkbox" formControlName="is_preferred" />
+            <span>
+              Main supplier
+              @if (changeReplaces(); as name) {
+                <small class="muted">(replaces {{ name }})</small>
+              }
+            </span>
+          </label>
+          <div class="actions wide">
+            <button type="submit" class="primary" [disabled]="busy() || changeForm.pristine">
+              Save supplier
+            </button>
+            <button
+              type="button"
+              class="danger"
+              (click)="remove()"
+              [disabled]="busy() || changeForm.controls.link_id.value === null"
+            >
+              Remove supplier
+            </button>
+          </div>
+        </form>
+        @if (changeStatus(); as s) {
+          <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+        }
+      }
+    }
+  } @else {
+    <p class="muted">Loading…</p>
+  }
+</section>

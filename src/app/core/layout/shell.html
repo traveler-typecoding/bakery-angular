@@ -3,15 +3,26 @@
 
   <nav aria-label="Main">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-    @if (canSeeOutlets()) {
-      <a routerLink="/outlets" routerLinkActive="active">Outlets</a>
-    }
-    @if (canSeePositions()) {
-      <a routerLink="/positions" routerLinkActive="active">Positions</a>
-    }
-    @if (isSuperAdmin()) {
-      <a routerLink="/admin/roles" routerLinkActive="active">Roles</a>
-      <a routerLink="/admin/users" routerLinkActive="active">Users</a>
+    @for (menu of menus(); track menu.id) {
+      <!-- routerLinkActive on the wrapper: "active" while any of its pages is open. -->
+      <div class="menu" routerLinkActive="active">
+        <button
+          type="button"
+          class="menu-button"
+          [attr.aria-controls]="menu.id + '-menu'"
+          [attr.aria-expanded]="openMenu() === menu.id"
+          (click)="toggle(menu.id)"
+        >
+          {{ menu.label }} <span aria-hidden="true">▾</span>
+        </button>
+        <div class="menu-list" [id]="menu.id + '-menu'" [hidden]="openMenu() !== menu.id">
+          @for (link of menu.links; track link.path) {
+            <a [routerLink]="link.path" routerLinkActive="active" (click)="openMenu.set(null)">
+              {{ link.label }}
+            </a>
+          }
+        </div>
+      </div>
     }
   </nav>
 

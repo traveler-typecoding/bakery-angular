@@ -1,0 +1,114 @@
+<header class="page-header">
+  <div>
+    <h1>Units</h1>
+    <p class="muted">
+      Units of measure. Each item's stock is counted in its base unit; units of the same dimension
+      convert through the smallest one (g, ml, pcs).
+    </p>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+<section class="card">
+  @if (units(); as list) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Dimension</th>
+          <th>Conversion</th>
+          <th class="number">Items</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (unit of list; track unit.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/units', unit.id]">{{ unit.name }}</a>
+            </td>
+            <td>
+              <code>{{ unit.code }}</code>
+            </td>
+            <td>{{ dimensionLabel(unit.dimension) }}</td>
+            <td>{{ conversion(unit.code, unit.dimension, unit.to_base) }}</td>
+            <td class="number">{{ unit.item_count }}</td>
+            <td>
+              @if (unit.is_active) {
+                <span class="badge neutral">Active</span>
+              } @else {
+                <span class="badge danger">Inactive</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="muted">No units yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (!loadError()) {
+    <p class="muted">Loading…</p>
+  }
+</section>
+
+@if (canCreate()) {
+  <section class="card">
+    <h2>New unit</h2>
+
+    <form class="new-item" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <div class="field">
+        <label for="unit-name">Name</label>
+        <input id="unit-name" formControlName="name" placeholder="e.g. Kilogram" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="field-error">Name is required (at most 100 characters).</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="unit-code">Code</label>
+        <input id="unit-code" formControlName="code" placeholder="e.g. kg" />
+        @if (form.controls.code.touched && form.controls.code.invalid) {
+          <small class="field-error">1 to 20 letters, digits or _, starting with a letter.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="unit-dimension">Dimension</label>
+        <select id="unit-dimension" formControlName="dimension">
+          @for (d of dimensions; track d.value) {
+            <option [value]="d.value">{{ d.label }} ({{ d.base }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="unit-to-base">How many {{ baseUnit() }} in one</label>
+        <input
+          id="unit-to-base"
+          formControlName="to_base"
+          inputmode="decimal"
+          placeholder="e.g. 1000"
+        />
+        @if (form.controls.to_base.touched && form.controls.to_base.invalid) {
+          <small class="field-error">A number greater than 0, up to 6 decimal places.</small>
+        } @else if (preview()) {
+          <small class="muted">{{ preview() }}</small>
+        }
+      </div>
+
+      <button type="submit" class="primary" [disabled]="creating()">
+        {{ creating() ? 'Adding…' : 'Add unit' }}
+      </button>
+    </form>
+
+    @if (createStatus(); as s) {
+      <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+    }
+  </section>
+}

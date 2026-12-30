@@ -1,0 +1,90 @@
+// Shared by the inventory list and detail pages (each component gets its
+// own scoped copy). Global classes (.card, .table, .alert, ...) are in styles.scss.
+
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+h2 + .muted {
+  margin: 0.25rem 0 0;
+}
+
+// Create form on a list page, and the field grid on a detail page.
+.new-item,
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.new-item button {
+  justify-self: start;
+  align-self: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-weight: 600;
+  }
+
+  select {
+    padding: 0.6rem 0.5rem;
+  }
+
+  textarea {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+  }
+}
+
+h2 + .muted + .table {
+  margin-top: 1rem;
+}
+
+h3 {
+  margin: 1.75rem 0 0;
+  font-size: 1rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.alert {
+  margin: 1rem 0 0;
+}
+
+.footer {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.card-header {
+  margin-bottom: 0;
+}
+
+.search input {
+  width: 16rem;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}

@@ -1,0 +1,107 @@
+<a class="back" routerLink="/units">← Units</a>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (unit(); as u) {
+  <header class="page-header">
+    <div>
+      <h1>{{ u.name }}</h1>
+      <p class="muted">
+        <code>{{ u.code }}</code> · {{ dimensionLabel(u.dimension) }} ·
+        {{ conversion(u.code, u.dimension, u.to_base) }} ·
+        @if (u.is_active) {
+          <span class="badge neutral">Active</span>
+        } @else {
+          <span class="badge danger">Inactive</span>
+        }
+      </p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Details</h2>
+    @if (!canUpdate()) {
+      <p class="muted">You can view this unit but not change it.</p>
+    } @else if (u.item_count > 0) {
+      <p class="muted">
+        {{ u.item_count === 1 ? '1 item counts' : u.item_count + ' items count' }} stock in this
+        unit, so its dimension and conversion can't change. Add a new unit instead.
+      </p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="unit-name">Name</label>
+          <input id="unit-name" formControlName="name" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field-error">Name is required (at most 100 characters).</small>
+          }
+        </div>
+        <div class="field">
+          <label for="unit-code">Code</label>
+          <input id="unit-code" formControlName="code" />
+          @if (form.controls.code.touched && form.controls.code.invalid) {
+            <small class="field-error">1 to 20 letters, digits or _, starting with a letter.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="unit-dimension">Dimension</label>
+          <select id="unit-dimension" formControlName="dimension">
+            @for (d of dimensions; track d.value) {
+              <option [value]="d.value">{{ d.label }} ({{ d.base }})</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="unit-to-base">How many {{ baseUnit() }} in one</label>
+          <input id="unit-to-base" formControlName="to_base" inputmode="decimal" />
+          @if (form.controls.to_base.touched && form.controls.to_base.invalid) {
+            <small class="field-error">A number greater than 0, up to 6 decimal places.</small>
+          }
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" formControlName="is_active" />
+        <span>
+          Active
+          <small class="muted"
+            >(inactive units can't be chosen for new items; items keep theirs)</small
+          >
+        </span>
+      </label>
+      @if (saveStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+      @if (canUpdate()) {
+        <div class="actions footer">
+          <button type="submit" class="primary" [disabled]="saving() || form.pristine">
+            {{ saving() ? 'Saving…' : 'Save unit' }}
+          </button>
+        </div>
+      }
+    </form>
+  </section>
+
+  @if (canDelete()) {
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Delete unit</h2>
+          <p class="muted">
+            Only a unit that no item uses can be deleted. Otherwise make it inactive instead.
+          </p>
+        </div>
+        <button type="button" class="danger" (click)="remove()" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete unit' }}
+        </button>
+      </div>
+      @if (deleteError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+    </section>
+  }
+} @else if (!loadError()) {
+  <p class="muted">Loading…</p>
+}

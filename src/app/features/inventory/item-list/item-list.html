@@ -1,0 +1,72 @@
+<header class="page-header">
+  <div>
+    <h1>Items</h1>
+    <p class="muted">Everything the bakery stocks or sells: ingredients, products and packaging.</p>
+  </div>
+  <div class="actions">
+    <label class="search">
+      <span class="sr-only">Search items</span>
+      <input
+        type="search"
+        placeholder="Search name or SKU"
+        [value]="query()"
+        (input)="query.set(search.value)"
+        #search
+      />
+    </label>
+    @if (canCreate()) {
+      <a class="button primary" routerLink="/items/new">New item</a>
+    }
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+<section class="card">
+  @if (items()) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>SKU</th>
+          <th>Type</th>
+          <th>Category</th>
+          <th>Unit</th>
+          <th class="number">Price</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of filtered(); track item.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/items', item.id]">{{ item.name }}</a>
+            </td>
+            <td>
+              <code>{{ item.sku }}</code>
+            </td>
+            <td>{{ itemTypeLabel(item.item_type) }}</td>
+            <td>{{ item.category_name || '—' }}</td>
+            <td>{{ item.base_unit_code }}</td>
+            <td class="number">{{ item.is_sellable ? item.selling_price : '—' }}</td>
+            <td>
+              @if (item.is_active) {
+                <span class="badge neutral">Active</span>
+              } @else {
+                <span class="badge danger">Inactive</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="muted">{{ query() ? 'No item matches.' : 'No items yet.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (!loadError()) {
+    <p class="muted">Loading…</p>
+  }
+</section>

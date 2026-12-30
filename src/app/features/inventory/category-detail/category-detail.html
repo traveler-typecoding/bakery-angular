@@ -1,0 +1,86 @@
+<a class="back" routerLink="/item-categories">← Item categories</a>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (category(); as c) {
+  <header class="page-header">
+    <div>
+      <h1>{{ c.name }}</h1>
+      <p class="muted">
+        <code>{{ c.code }}</code> · {{ c.item_count === 1 ? '1 item' : c.item_count + ' items' }} ·
+        @if (c.is_active) {
+          <span class="badge neutral">Active</span>
+        } @else {
+          <span class="badge danger">Inactive</span>
+        }
+      </p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Details</h2>
+    @if (!canUpdate()) {
+      <p class="muted">You can view this category but not change it.</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="category-name">Name</label>
+          <input id="category-name" formControlName="name" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field-error">Name is required (at most 100 characters).</small>
+          }
+        </div>
+        <div class="field">
+          <label for="category-code">Code</label>
+          <input id="category-code" formControlName="code" />
+          @if (form.controls.code.touched && form.controls.code.invalid) {
+            <small class="field-error">2 to 20 letters, digits, - or _.</small>
+          }
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" formControlName="is_active" />
+        <span>
+          Active
+          <small class="muted"
+            >(inactive categories can't be chosen for new items; items keep theirs)</small
+          >
+        </span>
+      </label>
+      @if (saveStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+      @if (canUpdate()) {
+        <div class="actions footer">
+          <button type="submit" class="primary" [disabled]="saving() || form.pristine">
+            {{ saving() ? 'Saving…' : 'Save category' }}
+          </button>
+        </div>
+      }
+    </form>
+  </section>
+
+  @if (canDelete()) {
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Delete category</h2>
+          <p class="muted">
+            Only a category that no item uses can be deleted. Otherwise make it inactive instead.
+          </p>
+        </div>
+        <button type="button" class="danger" (click)="remove()" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete category' }}
+        </button>
+      </div>
+      @if (deleteError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+    </section>
+  }
+} @else if (!loadError()) {
+  <p class="muted">Loading…</p>
+}
