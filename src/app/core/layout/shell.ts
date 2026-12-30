@@ -44,6 +44,11 @@ const MENUS: Menu[] = [
       { path: '/suppliers', label: 'Suppliers', resource: 'suppliers' },
     ],
   },
+  {
+    id: 'sales',
+    label: 'Sales',
+    links: [{ path: '/customers', label: 'Customers', resource: 'customers' }],
+  },
 ];
 
 /**

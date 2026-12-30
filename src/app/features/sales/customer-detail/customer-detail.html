@@ -1,0 +1,122 @@
+<a class="back" routerLink="/customers">← Customers</a>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (isNew() || customer()) {
+  <header class="page-header">
+    <div>
+      @if (customer(); as c) {
+        <h1>{{ c.name }}</h1>
+        <p class="muted">
+          <span class="badge">{{ c.loyalty_points }} points</span> · Customer since
+          {{ c.created_at.slice(0, 10) }}
+        </p>
+      } @else {
+        <h1>New customer</h1>
+        <p class="muted">Only the name is required. New customers start with 0 loyalty points.</p>
+      }
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Details</h2>
+    @if (!isNew() && !canUpdate()) {
+      <p class="muted">You can view this customer but not change it.</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="customer-name">Name</label>
+          <input id="customer-name" formControlName="name" placeholder="e.g. Budi Santoso" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field-error">Name is required (at most 100 characters).</small>
+          }
+        </div>
+        <div class="field">
+          <label for="customer-phone">Phone <span class="muted">(optional)</span></label>
+          <input
+            id="customer-phone"
+            formControlName="phone"
+            inputmode="tel"
+            placeholder="e.g. 0812-3456-7890"
+          />
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <small class="field-error">6 to 15 digits, optionally starting with +.</small>
+          } @else {
+            <small class="muted">One customer per number. Spaces and dashes are removed.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="customer-email">Email <span class="muted">(optional)</span></label>
+          <input id="customer-email" type="email" formControlName="email" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="field-error">Enter an address like name&#64;example.com.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="customer-birth-date">Birth date <span class="muted">(optional)</span></label>
+          <input
+            id="customer-birth-date"
+            type="date"
+            formControlName="birth_date"
+            [min]="oldestBirthDate"
+            [max]="today"
+          />
+          @if (form.controls.birth_date.touched && form.controls.birth_date.invalid) {
+            <small class="field-error">A date from 1900 to today.</small>
+          }
+        </div>
+        <div class="field wide">
+          <label for="customer-notes">Notes <span class="muted">(optional)</span></label>
+          <textarea
+            id="customer-notes"
+            formControlName="notes"
+            rows="3"
+            placeholder="e.g. likes rye bread, orders a birthday cake every March"
+          ></textarea>
+          @if (form.controls.notes.invalid) {
+            <small class="field-error">At most 1000 characters.</small>
+          }
+        </div>
+      </div>
+
+      @if (saveStatus(); as s) {
+        <p class="alert" [class.success]="s.ok" role="status">{{ s.text }}</p>
+      }
+      @if (isNew()) {
+        <div class="actions footer">
+          <button type="submit" class="primary" [disabled]="saving()">
+            {{ saving() ? 'Adding…' : 'Add customer' }}
+          </button>
+        </div>
+      } @else if (canUpdate()) {
+        <div class="actions footer">
+          <button type="submit" class="primary" [disabled]="saving() || form.pristine">
+            {{ saving() ? 'Saving…' : 'Save customer' }}
+          </button>
+        </div>
+      }
+    </form>
+  </section>
+
+  @if (customer() && canDelete()) {
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Delete customer</h2>
+          <p class="muted">Only a customer without any sales can be deleted.</p>
+        </div>
+        <button type="button" class="danger" (click)="remove()" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete customer' }}
+        </button>
+      </div>
+      @if (deleteError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+    </section>
+  }
+} @else if (!loadError()) {
+  <p class="muted">Loading…</p>
+}

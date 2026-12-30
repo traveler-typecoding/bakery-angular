@@ -1,0 +1,64 @@
+<header class="page-header">
+  <div>
+    <h1>Customers</h1>
+    <p class="muted">People the bakery sells to and wants to remember, e.g. for loyalty points.</p>
+  </div>
+  <div class="actions">
+    <label class="search">
+      <span class="sr-only">Search customers</span>
+      <input
+        type="search"
+        placeholder="Search name, phone or email"
+        (input)="search(searchBox.value)"
+        #searchBox
+      />
+    </label>
+    @if (canCreate()) {
+      <a class="button primary" routerLink="/customers/new">New customer</a>
+    }
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+<section class="card" [attr.aria-busy]="loading()">
+  @if (page(); as p) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Birth date</th>
+          <th class="number">Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (customer of p.customers; track customer.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/customers', customer.id]">{{ customer.name }}</a>
+            </td>
+            <td>{{ customer.phone || '—' }}</td>
+            <td>{{ customer.email || '—' }}</td>
+            <td>{{ customer.birth_date || '—' }}</td>
+            <td class="number">{{ customer.loyalty_points }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="muted">
+              {{ query() ? 'No customer matches.' : 'No customers yet.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (p.has_more) {
+      <p class="muted more">Showing the first {{ pageSize }} by name. Search to find the others.</p>
+    }
+  } @else if (!loadError()) {
+    <p class="muted">Loading…</p>
+  }
+</section>

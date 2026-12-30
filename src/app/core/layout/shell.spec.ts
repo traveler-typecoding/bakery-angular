@@ -57,18 +57,20 @@ describe('Shell', () => {
     return [...list(id).querySelectorAll('a')].map((a) => a.textContent?.trim());
   }
 
-  it('shows Authentication, Organization and Inventory, in that order, to a super admin', async () => {
+  it('shows Authentication, Organization, Inventory and Sales, in that order, to a super admin', async () => {
     await setup([], true);
-    expect(menuLabels()).toEqual(['Authentication', 'Organization', 'Inventory']);
+    expect(menuLabels()).toEqual(['Authentication', 'Organization', 'Inventory', 'Sales']);
     expect(links('authentication')).toEqual(['Users', 'Roles']);
     expect(links('organization')).toEqual(['Outlets', 'Positions']);
     expect(links('inventory')).toEqual(['Items', 'Item categories', 'Units', 'Suppliers']);
+    expect(links('sales')).toEqual(['Customers']);
     expect(list('authentication').querySelector('a')!.getAttribute('href')).toBe('/admin/users');
   });
 
   it('shows only the menus and links the user may read', async () => {
     await setup(['outlets.read', 'items.read', 'units.read']);
     expect(menuLabels()).toEqual(['Organization', 'Inventory']);
+    expect(list('sales')).toBeNull();
     expect(links('organization')).toEqual(['Outlets']);
     expect(links('inventory')).toEqual(['Items', 'Units']);
   });

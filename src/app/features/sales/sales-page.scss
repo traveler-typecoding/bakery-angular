@@ -1,0 +1,67 @@
+// Shared by the sales list and detail pages (each component gets its own
+// scoped copy). Global classes (.card, .table, .alert, ...) are in styles.scss.
+
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+h2 + .muted {
+  margin: 0.25rem 0 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-weight: 600;
+  }
+
+  textarea {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+  }
+}
+
+.alert {
+  margin: 1rem 0 0;
+}
+
+.footer {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.card-header {
+  margin-bottom: 0;
+}
+
+.search input {
+  width: 16rem;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.more {
+  margin: 1rem 0 0;
+}

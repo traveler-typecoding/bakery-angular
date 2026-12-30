@@ -56,6 +56,11 @@ export const routes: Routes = [
           import('./features/inventory/inventory.routes').then((m) => m.supplierRoutes),
       },
       {
+        path: 'customers',
+        canActivate: [permissionGuard('customers', 'read')],
+        loadChildren: () => import('./features/sales/sales.routes').then((m) => m.customerRoutes),
+      },
+      {
         path: 'admin',
         canActivate: [superAdminGuard],
         loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
